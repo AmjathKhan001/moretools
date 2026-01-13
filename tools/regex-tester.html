@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regular Expression Tester - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- CodeMirror CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+    <style>
+        .match-highlight {
+            background-color: rgba(0, 255, 0, 0.3);
+            border-radius: 2px;
+        }
+        .group-highlight {
+            padding: 2px 0;
+            margin: 0 2px;
+            border-radius: 2px;
+        }
+        .group-1 { background-color: rgba(255, 0, 0, 0.2); }
+        .group-2 { background-color: rgba(0, 0, 255, 0.2); }
+        .group-3 { background-color: rgba(255, 165, 0, 0.2); }
+        .group-4 { background-color: rgba(128, 0, 128, 0.2); }
+        .group-5 { background-color: rgba(0, 128, 128, 0.2); }
+        .group-6 { background-color: rgba(128, 128, 0, 0.2); }
+        .group-7 { background-color: rgba(255, 192, 203, 0.2); }
+        .group-8 { background-color: rgba(173, 216, 230, 0.2); }
+        .group-9 { background-color: rgba(144, 238, 144, 0.2); }
+    </style>
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">Regular Expression Tester</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <label for="regexInput" class="form-label">Regular Expression</label>
+                            <div class="input-group">
+                                <span class="input-group-text">/</span>
+                                <input type="text" class="form-control" id="regexInput" placeholder="Enter regex pattern">
+                                <span class="input-group-text">/</span>
+                                <input type="text" class="form-control" id="regexFlags" placeholder="flags" style="max-width: 100px;">
+                            </div>
+                            <div class="form-text">Example: \b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b with flags: gi</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="testString" class="form-label">Test String</label>
+                            <textarea class="form-control" id="testString" rows="6" placeholder="Enter text to test against the regex"></textarea>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="highlightMatches" checked>
+                                    <label class="form-check-label" for="highlightMatches">
+                                        Highlight Matches
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="showGroups" checked>
+                                    <label class="form-check-label" for="showGroups">
+                                        Show Capturing Groups
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="results" class="mb-4 d-none">
+                            <h5>Results</h5>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Match Information</h6>
+                                            <p id="matchCount" class="mb-1">0 matches found</p>
+                                            <p id="matchTime" class="text-muted small">Execution time: 0ms</p>
+                                        </div>
+                                        <div class="col-md-6" id="groupInfo">
+                                            <h6>Capturing Groups</h6>
+                                            <div id="groupsContainer">
+                                                <p class="text-muted">No capturing groups</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="matchesPreview" class="mb-4 d-none">
+                            <h5>Matches Preview</h5>
+                            <div class="card">
+                                <div class="card-body">
+                                    <div id="highlightedText"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="matchesList" class="mb-4 d-none">
+                            <h5>Matches List</h5>
+                            <div class="card">
+                                <div class="card-body p-0">
+                                    <table class="table table-striped table-hover mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">#</th>
+                                                <th scope="col">Match</th>
+                                                <th scope="col">Position</th>
+                                                <th scope="col">Length</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="matchesTable">
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="regexExplanation" class="mb-4 d-none">
+                            <h5>Regex Explanation</h5>
+                            <div class="card">
+                                <div class="card-body">
+                                    <div id="explanationText"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="error" class="mt-4 d-none">
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle"></i> <span id="errorMessage"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>Test and debug regular expressions with real-time highlighting and detailed match information. Perfect for developers working with regex patterns in their code.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>Real-time regex testing</li>
+                            <li>Support for all JavaScript regex flags (g, i, m, s, u, y)</li>
+                            <li>Highlighting of matches in the test string</li>
+                            <li>Display of capturing groups</li>
+                            <li>Detailed match information</li>
+                            <li>Regex syntax explanation</li>
+                            <li>Mobile-friendly interface</li>
+                            <li>Free to use</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Regex Cheat Sheet -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Regex Cheat Sheet</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6>Character Classes</h6>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr><td><code>.</code></td><td>Any character except newline</td></tr>
+                                <tr><td><code>\w</code></td><td>Word character [a-zA-Z0-9_]</td></tr>
+                                <tr><td><code>\d</code></td><td>Digit [0-9]</td></tr>
+                                <tr><td><code>\s</code></td><td>Whitespace character</td></tr>
+                                <tr><td><code>\W</code></td><td>Non-word character</td></tr>
+                                <tr><td><code>\D</code></td><td>Non-digit</td></tr>
+                                <tr><td><code>\S</code></td><td>Non-whitespace character</td></tr>
+                                <tr><td><code>[abc]</code></td><td>Any of a, b, or c</td></tr>
+                                <tr><td><code>[^abc]</code></td><td>Not a, b, or c</td></tr>
+                                <tr><td><code>[a-z]</code></td><td>Characters a to z</td></tr>
+                            </tbody>
+                        </table>
+
+                        <h6>Quantifiers</h6>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr><td><code>*</code></td><td>0 or more</td></tr>
+                                <tr><td><code>+</code></td><td>1 or more</td></tr>
+                                <tr><td><code>?</code></td><td>0 or 1</td></tr>
+                                <tr><td><code>{3}</code></td><td>Exactly 3</td></tr>
+                                <tr><td><code>{3,}</code></td><td>3 or more</td></tr>
+                                <tr><td><code>{1,3}</code></td><td>Between 1 and 3</td></tr>
+                            </tbody>
+                        </table>
+
+                        <h6>Flags</h6>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr><td><code>g</code></td><td>Global search</td></tr>
+                                <tr><td><code>i</code></td><td>Case-insensitive</td></tr>
+                                <tr><td><code>m</code></td><td>Multi-line mode</td></tr>
+                                <tr><td><code>s</code></td><td>Dot matches newline</td></tr>
+                                <tr><td><code>u</code></td><td>Unicode support</td></tr>
+                                <tr><td><code>y</code></td><td>Sticky mode</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="json-formatter.html"><i class="fas fa-code"></i> JSON Formatter</a></li>
+                            <li><a href="css-minifier.html"><i class="fas fa-compress-alt"></i> CSS Minifier</a></li>
+                            <li><a href="html-to-markdown.html"><i class="fas fa-code"></i> HTML to Markdown Converter</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- CodeMirror JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const regexInput = document.getElementById('regexInput');
+            const regexFlags = document.getElementById('regexFlags');
+            const testString = document.getElementById('testString');
+            const highlightMatches = document.getElementById('highlightMatches');
+            const showGroups = document.getElementById('showGroups');
+            const results = document.getElementById('results');
+            const matchCount = document.getElementById('matchCount');
+            const matchTime = document.getElementById('matchTime');
+            const groupInfo = document.getElementById('groupInfo');
+            const groupsContainer = document.getElementById('groupsContainer');
+            const matchesPreview = document.getElementById('matchesPreview');
+            const highlightedText = document.getElementById('highlightedText');
+            const matchesList = document.getElementById('matchesList');
+            const matchesTable = document.getElementById('matchesTable');
+            const regexExplanation = document.getElementById('regexExplanation');
+            const explanationText = document.getElementById('explanationText');
+            const error = document.getElementById('error');
+            const errorMessage = document.getElementById('errorMessage');
+
+            // Initialize with example content
+            regexInput.value = "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b";
+            regexFlags.value = "g";
+            testString.value = "Contact us at info@example.com or support@multi-tools.com. Invalid emails: test@, @example.com";
+            
+            // Event handlers for real-time testing
+            const updateRegexTest = debounce(function() {
+                try {
+                    const pattern = regexInput.value;
+                    const flags = regexFlags.value;
+                    const text = testString.value;
+                    
+                    if (!pattern || !text) {
+                        results.classList.add('d-none');
+                        matchesPreview.classList.add('d-none');
+                        matchesList.classList.add('d-none');
+                        regexExplanation.classList.add('d-none');
+                        return;
+                    }
+                    
+                    // Create regex
+                    const regex = new RegExp(pattern, flags);
+                    
+                    // Measure execution time
+                    const startTime = performance.now();
+                    const matches = getAllMatches(regex, text);
+                    const endTime = performance.now();
+                    const executionTime = (endTime - startTime).toFixed(2);
+                    
+                    // Update match count
+                    matchCount.textContent = `${matches.length} ${matches.length === 1 ? 'match' : 'matches'} found`;
+                    matchTime.textContent = `Execution time: ${executionTime}ms`;
+                    
+                    // Update capturing groups information
+                    updateGroupsInfo(matches);
+                    
+                    // Update highlighted text preview
+                    if (highlightMatches.checked) {
+                        updateHighlightedText(text, matches);
+                        matchesPreview.classList.remove('d-none');
+                    } else {
+                        matchesPreview.classList.add('d-none');
+                    }
+                    
+                    // Update matches table
+                    updateMatchesTable(matches);
+                    matchesList.classList.toggle('d-none', matches.length === 0);
+                    
+                    // Update regex explanation
+                    updateRegexExplanation(pattern, flags);
+                    regexExplanation.classList.remove('d-none');
+                    
+                    // Show results
+                    results.classList.remove('d-none');
+                    error.classList.add('d-none');
+                    
+                } catch (e) {
+                    showError(e.message);
+                }
+            }, 300);
+            
+            // Attach event listeners
+            regexInput.addEventListener('input', updateRegexTest);
+            regexFlags.addEventListener('input', updateRegexTest);
+            testString.addEventListener('input', updateRegexTest);
+            highlightMatches.addEventListener('change', updateRegexTest);
+            showGroups.addEventListener('change', updateRegexTest);
+            
+            // Helper function to get all regex matches
+            function getAllMatches(regex, text) {
+                if (!regex.global) {
+                    const match = text.match(regex);
+                    return match ? [match] : [];
+                }
+                
+                const matches = [];
+                let match;
+                while ((match = regex.exec(text)) !== null) {
+                    matches.push(match);
+                    if (!regex.global) break;
+                }
+                return matches;
+            }
+            
+            // Helper function to update groups information
+            function updateGroupsInfo(matches) {
+                if (!matches.length || !showGroups.checked) {
+                    groupInfo.classList.add('d-none');
+                    return;
+                }
+                
+                groupInfo.classList.remove('d-none');
+                groupsContainer.innerHTML = '';
+                
+                const match = matches[0];
+                if (match.length <= 1) {
+                    groupsContainer.innerHTML = '<p class="text-muted">No capturing groups</p>';
+                    return;
+                }
+                
+                const ul = document.createElement('ul');
+                ul.className = 'list-unstyled mb-0';
+                
+                for (let i = 1; i < match.length; i++) {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span class="group-highlight group-${i}">Group ${i}:</span> "${match[i] || ''}"`;
+                    ul.appendChild(li);
+                }
+                
+                groupsContainer.appendChild(ul);
+            }
+            
+            // Helper function to update highlighted text
+            function updateHighlightedText(text, matches) {
+                if (!matches.length) {
+                    highlightedText.innerHTML = `<p class="text-muted">No matches found</p>`;
+                    return;
+                }
+                
+                // Create highlighted HTML
+                let html = text;
+                const replacements = [];
+                
+                // Collect all replacements
+                matches.forEach(match => {
+                    const fullMatch = match[0];
+                    const index = match.index;
+                    
+                    // Add full match highlight
+                    replacements.push({
+                        start: index,
+                        end: index + fullMatch.length,
+                        html: `<span class="match-highlight">${fullMatch}</span>`
+                    });
+                    
+                    // If showing groups and there are capturing groups
+                    if (showGroups.checked && match.length > 1) {
+                        // Find positions of groups within the match
+                        let fullMatchStr = fullMatch;
+                        for (let i = 1; i < match.length; i++) {
+                            if (!match[i]) continue;
+                            
+                            const groupIndex = fullMatchStr.indexOf(match[i]);
+                            if (groupIndex !== -1) {
+                                // Replace the group in the full match string to avoid duplicate replacements
+                                fullMatchStr = fullMatchStr.substring(0, groupIndex) + 
+                                              ''.padStart(match[i].length, ' ') + 
+                                              fullMatchStr.substring(groupIndex + match[i].length);
+                                
+                                // Add group highlight
+                                replacements.push({
+                                    start: index + groupIndex,
+                                    end: index + groupIndex + match[i].length,
+                                    html: `<span class="group-highlight group-${i}">${match[i]}</span>`
+                                });
+                            }
+                        }
+                    }
+                });
+                
+                // Sort replacements by end position (reversed) to avoid index shifting
+                replacements.sort((a, b) => b.end - a.end);
+                
+                // Apply replacements
+                let htmlText = text;
+                for (const rep of replacements) {
+                    htmlText = htmlText.substring(0, rep.start) + 
+                              rep.html + 
+                              htmlText.substring(rep.end);
+                }
+                
+                // Replace newlines with <br> for HTML display
+                htmlText = htmlText.replace(/\n/g, '<br>');
+                highlightedText.innerHTML = htmlText || '<p class="text-muted">No text to display</p>';
+            }
+            
+            // Helper function to update matches table
+            function updateMatchesTable(matches) {
+                matchesTable.innerHTML = '';
+                
+                matches.forEach((match, index) => {
+                    const tr = document.createElement('tr');
+                    
+                    const tdIndex = document.createElement('td');
+                    tdIndex.textContent = index + 1;
+                    
+                    const tdMatch = document.createElement('td');
+                    tdMatch.innerHTML = `<code>${escapeHTML(match[0])}</code>`;
+                    
+                    const tdPosition = document.createElement('td');
+                    tdPosition.textContent = match.index;
+                    
+                    const tdLength = document.createElement('td');
+                    tdLength.textContent = match[0].length;
+                    
+                    tr.appendChild(tdIndex);
+                    tr.appendChild(tdMatch);
+                    tr.appendChild(tdPosition);
+                    tr.appendChild(tdLength);
+                    
+                    matchesTable.appendChild(tr);
+                });
+            }
+            
+            // Helper function to update regex explanation
+            function updateRegexExplanation(pattern, flags) {
+                if (!pattern) {
+                    regexExplanation.classList.add('d-none');
+                    return;
+                }
+                
+                let html = '<p>This regular expression:</p>';
+                html += `<p><code>/${pattern}/${flags}</code></p>`;
+                html += '<p>Means:</p>';
+                html += '<ul>';
+                
+                // Simple explanation system based on common patterns
+                if (pattern.includes('\\d')) html += '<li>Matches digits (0-9)</li>';
+                if (pattern.includes('\\w')) html += '<li>Matches word characters (a-z, A-Z, 0-9, _)</li>';
+                if (pattern.includes('\\s')) html += '<li>Matches whitespace characters</li>';
+                if (pattern.includes('\\b')) html += '<li>Matches word boundaries</li>';
+                if (pattern.includes('^')) html += '<li>Matches the start of the string</li>';
+                if (pattern.includes('$')) html += '<li>Matches the end of the string</li>';
+                if (pattern.includes('[')) html += '<li>Contains a character class (matches specific characters)</li>';
+                if (pattern.includes('(')) html += '<li>Contains capturing groups</li>';
+                if (pattern.includes('?')) html += '<li>Contains optional elements</li>';
+                if (pattern.includes('*')) html += '<li>Contains elements that repeat 0 or more times</li>';
+                if (pattern.includes('+')) html += '<li>Contains elements that repeat 1 or more times</li>';
+                if (pattern.includes('{')) html += '<li>Contains elements with specific repetition counts</li>';
+                
+                // Flag explanations
+                html += '</ul>';
+                html += '<p>With these flags:</p>';
+                html += '<ul>';
+                if (flags.includes('g')) html += '<li><code>g</code> - Global search: find all matches</li>';
+                if (flags.includes('i')) html += '<li><code>i</code> - Case-insensitive search</li>';
+                if (flags.includes('m')) html += '<li><code>m</code> - Multi-line mode: ^ and $ match start/end of lines</li>';
+                if (flags.includes('s')) html += '<li><code>s</code> - Dot (.) matches newline characters</li>';
+                if (flags.includes('u')) html += '<li><code>u</code> - Unicode support</li>';
+                if (flags.includes('y')) html += '<li><code>y</code> - Sticky mode: match at current position only</li>';
+                if (!flags) html += '<li>No flags specified</li>';
+                html += '</ul>';
+                
+                explanationText.innerHTML = html;
+            }
+            
+            // Helper function to show error
+            function showError(message) {
+                errorMessage.textContent = message;
+                error.classList.remove('d-none');
+                results.classList.add('d-none');
+                matchesPreview.classList.add('d-none');
+                matchesList.classList.add('d-none');
+                regexExplanation.classList.add('d-none');
+            }
+            
+            // Helper function to debounce inputs
+            function debounce(func, wait) {
+                let timeout;
+                return function() {
+                    const context = this;
+                    const args = arguments;
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => {
+                        func.apply(context, args);
+                    }, wait);
+                };
+            }
+            
+            // Helper function to escape HTML
+            function escapeHTML(text) {
+                return text.replace(/[&<>"']/g, (match) => {
+                    const entityMap = {
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#39;'
+                    };
+                    return entityMap[match];
+                });
+            }
+            
+            // Initialize on page load
+            updateRegexTest();
+        });
+    </script>
+</body>
+</html> 

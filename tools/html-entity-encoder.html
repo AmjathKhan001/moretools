@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Entity Encoder/Decoder - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .mode-tabs {
+            margin-bottom: 1.5rem;
+        }
+        .conversion-info {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        .entity-preview {
+            font-family: monospace;
+            font-size: 0.9rem;
+            background-color: #f8f9fc;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .entity-table {
+            font-size: 0.85rem;
+        }
+        .entity-table th, .entity-table td {
+            padding: 0.4rem 0.6rem;
+        }
+        .char-preview {
+            font-size: 1.2rem;
+            background-color: #f8f9fc;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">HTML Entity Encoder/Decoder</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mode-tabs">
+                            <ul class="nav nav-pills" id="entityTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="encode-tab" data-bs-toggle="pill" data-bs-target="#encode" type="button" role="tab" aria-controls="encode" aria-selected="true">
+                                        <i class="fas fa-code"></i> Encode
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="decode-tab" data-bs-toggle="pill" data-bs-target="#decode" type="button" role="tab" aria-controls="decode" aria-selected="false">
+                                        <i class="fas fa-font"></i> Decode
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="tab-content" id="entityTabContent">
+                            <!-- Encode Tab -->
+                            <div class="tab-pane fade show active" id="encode" role="tabpanel" aria-labelledby="encode-tab">
+                                <div class="mb-3">
+                                    <label for="encodeInput" class="form-label">Enter text to convert to HTML entities:</label>
+                                    <textarea class="form-control" id="encodeInput" rows="8" placeholder="Type or paste your text here..."></textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="encodeMode" id="encodeAll" value="all">
+                                        <label class="form-check-label" for="encodeAll">Encode all characters</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="encodeMode" id="encodeNonASCII" value="nonascii">
+                                        <label class="form-check-label" for="encodeNonASCII">Only non-ASCII characters</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="encodeMode" id="encodeSpecial" value="special" checked>
+                                        <label class="form-check-label" for="encodeSpecial">Only special characters</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="encodeType" id="encodeHex" value="hex" checked>
+                                        <label class="form-check-label" for="encodeHex">Hexadecimal (&#x26;#x...;)</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="encodeType" id="encodeDecimal" value="decimal">
+                                        <label class="form-check-label" for="encodeDecimal">Decimal (&#x26;#...;)</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="encodeType" id="encodeNamed" value="named">
+                                        <label class="form-check-label" for="encodeNamed">Named entities when available</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <button type="button" id="encodeBtn" class="btn btn-primary me-2">
+                                        <i class="fas fa-code"></i> Encode
+                                    </button>
+                                    <button type="button" id="clearEncodeBtn" class="btn btn-outline-secondary">
+                                        <i class="fas fa-trash-alt"></i> Clear
+                                    </button>
+                                </div>
+                                
+                                <div id="encodeResult" class="d-none mb-3">
+                                    <label class="form-label">Encoded Result:</label>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <div>
+                                            <span class="badge bg-primary" id="encodedCharCount">0 characters</span>
+                                        </div>
+                                        <button type="button" id="copyEncodeBtn" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-copy"></i> Copy
+                                        </button>
+                                    </div>
+                                    <div class="entity-preview" id="encodePreview"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Decode Tab -->
+                            <div class="tab-pane fade" id="decode" role="tabpanel" aria-labelledby="decode-tab">
+                                <div class="mb-3">
+                                    <label for="decodeInput" class="form-label">Enter HTML entities to convert to text:</label>
+                                    <textarea class="form-control" id="decodeInput" rows="8" placeholder="Type or paste HTML entities here... (e.g., &amp;lt; &amp;#60; &amp;#x3C;)"></textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <button type="button" id="decodeBtn" class="btn btn-primary me-2">
+                                        <i class="fas fa-font"></i> Decode
+                                    </button>
+                                    <button type="button" id="clearDecodeBtn" class="btn btn-outline-secondary">
+                                        <i class="fas fa-trash-alt"></i> Clear
+                                    </button>
+                                </div>
+                                
+                                <div id="decodeResult" class="d-none mb-3">
+                                    <label class="form-label">Decoded Result:</label>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <div>
+                                            <span class="badge bg-primary" id="decodedCharCount">0 characters</span>
+                                            <span class="badge bg-success" id="entitiesFoundCount">0 entities found</span>
+                                        </div>
+                                        <button type="button" id="copyDecodeBtn" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-copy"></i> Copy
+                                        </button>
+                                    </div>
+                                    <div class="entity-preview" id="decodePreview"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Common HTML Entities Reference</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped entity-table">
+                                <thead>
+                                    <tr>
+                                        <th>Character</th>
+                                        <th>Entity Name</th>
+                                        <th>Hex Code</th>
+                                        <th>Decimal Code</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="char-preview">&lt;</td>
+                                        <td>&amp;lt;</td>
+                                        <td>&amp;#x3C;</td>
+                                        <td>&amp;#60;</td>
+                                        <td>Less than</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="char-preview">&gt;</td>
+                                        <td>&amp;gt;</td>
+                                        <td>&amp;#x3E;</td>
+                                        <td>&amp;#62;</td>
+                                        <td>Greater than</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="char-preview">&amp;</td>
+                                        <td>&amp;amp;</td>
+                                        <td>&amp;#x26;</td>
+                                        <td>&amp;#38;</td>
+                                        <td>Ampersand</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="char-preview">&quot;</td>
+                                        <td>&amp;quot;</td>
+                                        <td>&amp;#x22;</td>
+                                        <td>&amp;#34;</td>
+                                        <td>Double quote</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="char-preview">'</td>
+                                        <td>&amp;apos;</td>
+                                        <td>&amp;#x27;</td>
+                                        <td>&amp;#39;</td>
+                                        <td>Apostrophe</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="char-preview">&nbsp;</td>
+                                        <td>&amp;nbsp;</td>
+                                        <td>&amp;#xA0;</td>
+                                        <td>&amp;#160;</td>
+                                        <td>Non-breaking space</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="char-preview">©</td>
+                                        <td>&amp;copy;</td>
+                                        <td>&amp;#xA9;</td>
+                                        <td>&amp;#169;</td>
+                                        <td>Copyright symbol</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="char-preview">®</td>
+                                        <td>&amp;reg;</td>
+                                        <td>&amp;#xAE;</td>
+                                        <td>&amp;#174;</td>
+                                        <td>Registered trademark</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="char-preview">™</td>
+                                        <td>&amp;trade;</td>
+                                        <td>&amp;#x2122;</td>
+                                        <td>&amp;#8482;</td>
+                                        <td>Trademark symbol</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="char-preview">—</td>
+                                        <td>&amp;mdash;</td>
+                                        <td>&amp;#x2014;</td>
+                                        <td>&amp;#8212;</td>
+                                        <td>Em dash</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>The HTML Entity Encoder/Decoder converts text between HTML entities and plain text, ensuring proper display in HTML documents and helping prevent security issues like XSS (Cross-Site Scripting).</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li><strong>Two-way conversion:</strong> Easily encode and decode HTML entities</li>
+                            <li><strong>Multiple encoding options:</strong> Choose between hexadecimal, decimal, or named entity encoding</li>
+                            <li><strong>Selective encoding:</strong> Option to encode all characters, only non-ASCII characters, or only special characters</li>
+                            <li><strong>Character statistics:</strong> Shows character counts and entities found</li>
+                            <li><strong>Reference table:</strong> Quick access to common HTML entities</li>
+                            <li><strong>One-click copy:</strong> Copy encoded or decoded output to clipboard</li>
+                            <li><strong>Client-side processing:</strong> All operations happen in your browser for privacy</li>
+                            <li><strong>Mobile-friendly interface:</strong> Use on any device</li>
+                        </ul>
+                        <h5>Use Cases</h5>
+                        <ul>
+                            <li>Making text safe for use in HTML documents</li>
+                            <li>Preventing malicious code execution in web applications</li>
+                            <li>Displaying special characters that might not render correctly in HTML</li>
+                            <li>Ensuring XML compatibility by encoding reserved characters</li>
+                            <li>Decoding HTML entities to make them human-readable or editable</li>
+                            <li>Creating content that contains HTML markup examples</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="url-encoder.html"><i class="fas fa-link"></i> URL Encoder/Decoder</a></li>
+                            <li><a href="base64-encoder.html"><i class="fas fa-exchange-alt"></i> Base64 Encoder/Decoder</a></li>
+                            <li><a href="html-minifier.html"><i class="fas fa-compress-alt"></i> HTML Minifier</a></li>
+                            <li><a href="html-to-markdown.html"><i class="fas fa-code"></i> HTML to Markdown Converter</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements
+            // Encode elements
+            const encodeInput = document.getElementById('encodeInput');
+            const encodeBtn = document.getElementById('encodeBtn');
+            const clearEncodeBtn = document.getElementById('clearEncodeBtn');
+            const encodeResult = document.getElementById('encodeResult');
+            const encodePreview = document.getElementById('encodePreview');
+            const encodedCharCount = document.getElementById('encodedCharCount');
+            const copyEncodeBtn = document.getElementById('copyEncodeBtn');
+            
+            // Decode elements
+            const decodeInput = document.getElementById('decodeInput');
+            const decodeBtn = document.getElementById('decodeBtn');
+            const clearDecodeBtn = document.getElementById('clearDecodeBtn');
+            const decodeResult = document.getElementById('decodeResult');
+            const decodePreview = document.getElementById('decodePreview');
+            const decodedCharCount = document.getElementById('decodedCharCount');
+            const entitiesFoundCount = document.getElementById('entitiesFoundCount');
+            const copyDecodeBtn = document.getElementById('copyDecodeBtn');
+            
+            // Named HTML entities map
+            const htmlNamedEntities = {
+                '&': 'amp',
+                '<': 'lt',
+                '>': 'gt',
+                '"': 'quot',
+                '\'': 'apos',
+                '¢': 'cent',
+                '£': 'pound',
+                '¥': 'yen',
+                '€': 'euro',
+                '©': 'copy',
+                '®': 'reg',
+                '™': 'trade',
+                '°': 'deg',
+                '±': 'plusmn',
+                '×': 'times',
+                '÷': 'divide',
+                ' ': 'nbsp'
+                // Add more as needed
+            };
+            
+            // Special characters regex (characters that need encoding in HTML)
+            const specialCharRegex = /[&<>"']/g;
+            
+            // Non-ASCII characters regex
+            const nonAsciiRegex = /[^\x00-\x7F]/g;
+            
+            // HTML entity regex (for decoding)
+            const entityRegex = /&(?:#x[0-9a-f]+|#[0-9]+|[a-z0-9]+);/gi;
+            
+            // Add event listeners
+            encodeBtn.addEventListener('click', encodeText);
+            clearEncodeBtn.addEventListener('click', clearEncodeInput);
+            copyEncodeBtn.addEventListener('click', function() {
+                copyToClipboard(encodePreview.textContent, copyEncodeBtn);
+            });
+            
+            decodeBtn.addEventListener('click', decodeText);
+            clearDecodeBtn.addEventListener('click', clearDecodeInput);
+            copyDecodeBtn.addEventListener('click', function() {
+                copyToClipboard(decodePreview.textContent, copyDecodeBtn);
+            });
+            
+            // Set default radio button values
+            document.getElementById('encodeSpecial').checked = true;
+            document.getElementById('encodeHex').checked = true;
+            
+            // Function to encode text
+            function encodeText() {
+                const text = encodeInput.value;
+                if (!text) {
+                    alert('Please enter some text to encode.');
+                    return;
+                }
+                
+                // Get encoding options
+                const encodeMode = document.querySelector('input[name="encodeMode"]:checked').value;
+                const encodeType = document.querySelector('input[name="encodeType"]:checked').value;
+                
+                // Determine which characters to encode based on mode
+                let charactersToEncode;
+                if (encodeMode === 'all') {
+                    charactersToEncode = /./g; // Match any character
+                } else if (encodeMode === 'nonascii') {
+                    charactersToEncode = nonAsciiRegex;
+                } else { // special
+                    charactersToEncode = specialCharRegex;
+                }
+                
+                // Encode the text
+                const encodedText = text.replace(charactersToEncode, function(char) {
+                    // For named entities, if selected and available
+                    if (encodeType === 'named' && htmlNamedEntities[char]) {
+                        return `&${htmlNamedEntities[char]};`;
+                    }
+                    
+                    const codePoint = char.codePointAt(0);
+                    
+                    // For hexadecimal encoding
+                    if (encodeType === 'hex') {
+                        return `&#x${codePoint.toString(16).toUpperCase()};`;
+                    }
+                    
+                    // For decimal encoding
+                    return `&#${codePoint};`;
+                });
+                
+                // Display the result
+                encodePreview.textContent = encodedText;
+                encodedCharCount.textContent = `${encodedText.length} characters`;
+                
+                // Show the result container
+                encodeResult.classList.remove('d-none');
+            }
+            
+            // Function to decode text
+            function decodeText() {
+                const text = decodeInput.value;
+                if (!text) {
+                    alert('Please enter some HTML entities to decode.');
+                    return;
+                }
+                
+                // Count entities
+                const entitiesCount = (text.match(entityRegex) || []).length;
+                
+                // Create a temporary element to decode entities
+                const tempElement = document.createElement('textarea');
+                tempElement.innerHTML = text;
+                const decodedText = tempElement.value;
+                
+                // Display the result
+                decodePreview.textContent = decodedText;
+                decodedCharCount.textContent = `${decodedText.length} characters`;
+                entitiesFoundCount.textContent = `${entitiesCount} entities found`;
+                
+                // Show the result container
+                decodeResult.classList.remove('d-none');
+            }
+            
+            // Function to clear encode input
+            function clearEncodeInput() {
+                encodeInput.value = '';
+                encodeResult.classList.add('d-none');
+            }
+            
+            // Function to clear decode input
+            function clearDecodeInput() {
+                decodeInput.value = '';
+                decodeResult.classList.add('d-none');
+            }
+            
+            // Function to copy text to clipboard
+            function copyToClipboard(text, button) {
+                navigator.clipboard.writeText(text).then(function() {
+                    // Show feedback
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                    setTimeout(function() {
+                        button.innerHTML = originalText;
+                    }, 1500);
+                }).catch(function(err) {
+                    console.error('Could not copy text: ', err);
+                    alert('Failed to copy to clipboard. Please try again.');
+                });
+            }
+        });
+    </script>
+</body>
+</html> 

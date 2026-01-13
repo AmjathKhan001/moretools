@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Diff Checker - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- CodeMirror CSS (for syntax highlighting) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <!-- Diff-Match-Patch Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/diff-match-patch/20121119/diff_match_patch.js"></script>
+    <style>
+        /* Diff styles */
+        .diff-added {
+            background-color: #e6ffed;
+            text-decoration: none;
+            color: #22863a;
+        }
+        .diff-removed {
+            background-color: #ffeef0;
+            text-decoration: line-through;
+            color: #cb2431;
+        }
+        .diff-line {
+            padding: 2px 0;
+            line-height: 1.5;
+            font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+        }
+        .diff-info {
+            background-color: #f6f8fa;
+            color: #666;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+        .line-number {
+            color: #999;
+            padding-right: 10px;
+            text-align: right;
+            width: 40px;
+            display: inline-block;
+            user-select: none;
+        }
+        .textarea-container {
+            position: relative;
+        }
+        .textarea-label {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">Text Diff Checker</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="textarea-container">
+                                        <label for="originalText" class="form-label">Original Text</label>
+                                        <span class="textarea-label">Text 1</span>
+                                        <textarea class="form-control" id="originalText" rows="10" placeholder="Paste your original text here"></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="textarea-container">
+                                        <label for="modifiedText" class="form-label">Modified Text</label>
+                                        <span class="textarea-label">Text 2</span>
+                                        <textarea class="form-control" id="modifiedText" rows="10" placeholder="Paste your modified text here"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="diffType" id="inlineDiff" value="inline" checked>
+                                    <label class="form-check-label" for="inlineDiff">Inline Diff</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="diffType" id="sideBySideDiff" value="sideBySide">
+                                    <label class="form-check-label" for="sideBySideDiff">Side by Side</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="ignoreWhitespace">
+                                    <label class="form-check-label" for="ignoreWhitespace">Ignore Whitespace</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="ignoreCase">
+                                    <label class="form-check-label" for="ignoreCase">Ignore Case</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="compareBtn" class="btn btn-primary w-100 mb-3">
+                            <i class="fas fa-exchange-alt"></i> Compare Texts
+                        </button>
+                        
+                        <button type="button" id="resetBtn" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div id="diffResults" class="card mt-4 d-none">
+                    <div class="card-header">
+                        <h5 class="mb-0">Comparison Results</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="diffStats" class="diff-info mb-3"></div>
+                        <div id="diffOutput" class="border rounded p-3 bg-light overflow-auto" style="max-height: 500px;"></div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>The Text Diff Checker allows you to compare two text samples and identify the differences between them, with additions and deletions highlighted for easy visualization.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li><strong>Inline and side-by-side comparison:</strong> View differences in your preferred format</li>
+                            <li><strong>Character-level differences:</strong> See exactly which characters were added, removed, or changed</li>
+                            <li><strong>Customizable options:</strong> Ignore whitespace or case differences if needed</li>
+                            <li><strong>Detailed statistics:</strong> View counts of characters added, removed, and total differences</li>
+                            <li><strong>Color-coded changes:</strong> Added text is highlighted in green, removed text in red</li>
+                            <li><strong>Client-side processing:</strong> All comparisons are performed in your browser for privacy</li>
+                            <li><strong>Mobile-friendly interface:</strong> Use on any device</li>
+                        </ul>
+                        <h5>Use Cases</h5>
+                        <ul>
+                            <li>Comparing versions of code, scripts, or configuration files</li>
+                            <li>Reviewing changes in legal documents or contracts</li>
+                            <li>Checking for plagiarism or similarities in text</li>
+                            <li>Identifying changes between draft versions of content</li>
+                            <li>Validating text transformations or data processing</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="word-counter.html"><i class="fas fa-font"></i> Word Counter</a></li>
+                            <li><a href="text-case-converter.html"><i class="fas fa-font"></i> Text Case Converter</a></li>
+                            <li><a href="json-formatter.html"><i class="fas fa-code"></i> JSON Formatter</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- CodeMirror JS (optional for better text editing) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements
+            const originalTextElem = document.getElementById('originalText');
+            const modifiedTextElem = document.getElementById('modifiedText');
+            const ignoreWhitespaceElem = document.getElementById('ignoreWhitespace');
+            const ignoreCaseElem = document.getElementById('ignoreCase');
+            const compareBtn = document.getElementById('compareBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const diffResultsElem = document.getElementById('diffResults');
+            const diffOutputElem = document.getElementById('diffOutput');
+            const diffStatsElem = document.getElementById('diffStats');
+            
+            // Initialize diff-match-patch library
+            const dmp = new diff_match_patch();
+            
+            // Add event listeners
+            compareBtn.addEventListener('click', compareTexts);
+            resetBtn.addEventListener('click', resetForm);
+            
+            // Compare texts function
+            function compareTexts() {
+                // Get input values
+                let originalText = originalTextElem.value;
+                let modifiedText = modifiedTextElem.value;
+                
+                // Apply options
+                if (ignoreWhitespaceElem.checked) {
+                    originalText = originalText.replace(/\s+/g, ' ').trim();
+                    modifiedText = modifiedText.replace(/\s+/g, ' ').trim();
+                }
+                
+                if (ignoreCaseElem.checked) {
+                    originalText = originalText.toLowerCase();
+                    modifiedText = modifiedText.toLowerCase();
+                }
+                
+                // Get selected diff type
+                const diffType = document.querySelector('input[name="diffType"]:checked').value;
+                
+                // Compute diff
+                if (diffType === 'inline') {
+                    computeInlineDiff(originalText, modifiedText);
+                } else {
+                    computeSideBySideDiff(originalText, modifiedText);
+                }
+                
+                // Show results
+                diffResultsElem.classList.remove('d-none');
+            }
+            
+            // Compute inline diff
+            function computeInlineDiff(originalText, modifiedText) {
+                // Compute character-level diff
+                const diffs = dmp.diff_main(originalText, modifiedText);
+                dmp.diff_cleanupSemantic(diffs);
+                
+                // Generate HTML
+                let html = '';
+                let addedChars = 0;
+                let removedChars = 0;
+                
+                // Convert diff to lines
+                const lines = [];
+                let currentLine = '';
+                
+                diffs.forEach(([operation, text]) => {
+                    const textLines = text.split('\n');
+                    
+                    for (let i = 0; i < textLines.length; i++) {
+                        const lineText = textLines[i];
+                        
+                        if (operation === -1) { // Removed
+                            removedChars += lineText.length;
+                            currentLine += `<span class="diff-removed">${escapeHtml(lineText)}</span>`;
+                        } else if (operation === 1) { // Added
+                            addedChars += lineText.length;
+                            currentLine += `<span class="diff-added">${escapeHtml(lineText)}</span>`;
+                        } else { // Unchanged
+                            currentLine += escapeHtml(lineText);
+                        }
+                        
+                        // If this isn't the last line in this diff segment
+                        if (i < textLines.length - 1) {
+                            lines.push(currentLine);
+                            currentLine = '';
+                        }
+                    }
+                });
+                
+                // Add the last line if there's any content
+                if (currentLine) {
+                    lines.push(currentLine);
+                }
+                
+                // Generate HTML with line numbers
+                for (let i = 0; i < lines.length; i++) {
+                    html += `<div class="diff-line"><span class="line-number">${i + 1}</span>${lines[i]}</div>`;
+                }
+                
+                // Update diff output
+                diffOutputElem.innerHTML = html;
+                
+                // Update diff stats
+                const totalDiffs = addedChars + removedChars;
+                diffStatsElem.innerHTML = `
+                    <strong>Statistics:</strong> 
+                    <span class="text-success">${addedChars} characters added</span>, 
+                    <span class="text-danger">${removedChars} characters removed</span>, 
+                    <span>${totalDiffs} total differences</span>
+                `;
+            }
+            
+            // Compute side-by-side diff
+            function computeSideBySideDiff(originalText, modifiedText) {
+                // Split texts into lines
+                const originalLines = originalText.split('\n');
+                const modifiedLines = modifiedText.split('\n');
+                
+                // Compute line-level diff
+                const diffs = dmp.diff_main(originalLines.join('\n'), modifiedLines.join('\n'));
+                dmp.diff_cleanupSemantic(diffs);
+                
+                // Convert character-level diff to line-level diff
+                const lineDiffs = [];
+                let lineA = [];
+                let lineB = [];
+                
+                diffs.forEach(([operation, text]) => {
+                    const textLines = text.split('\n');
+                    
+                    for (let i = 0; i < textLines.length; i++) {
+                        const lineText = textLines[i];
+                        
+                        if (operation === -1) { // Removed
+                            lineA.push([operation, lineText]);
+                        } else if (operation === 1) { // Added
+                            lineB.push([operation, lineText]);
+                        } else { // Unchanged
+                            lineA.push([operation, lineText]);
+                            lineB.push([operation, lineText]);
+                        }
+                        
+                        // If this isn't the last line in this diff segment
+                        if (i < textLines.length - 1) {
+                            if (lineA.length && lineB.length) {
+                                lineDiffs.push([lineA, lineB]);
+                                lineA = [];
+                                lineB = [];
+                            }
+                        }
+                    }
+                });
+                
+                // Add the last lines if there's any content
+                if (lineA.length || lineB.length) {
+                    lineDiffs.push([lineA, lineB]);
+                }
+                
+                // Generate HTML
+                let html = '<div class="row g-0">';
+                html += '<div class="col-6 pe-2"><h6 class="text-center mb-3">Original Text</h6>';
+                html += '<div class="border rounded p-2">';
+                
+                let leftLineNumber = 1;
+                for (let i = 0; i < lineDiffs.length; i++) {
+                    const [leftLines, _] = lineDiffs[i];
+                    
+                    for (let j = 0; j < leftLines.length; j++) {
+                        const [operation, lineText] = leftLines[j];
+                        
+                        if (operation === -1) { // Removed
+                            html += `<div class="diff-line"><span class="line-number">${leftLineNumber++}</span><span class="diff-removed">${escapeHtml(lineText)}</span></div>`;
+                        } else { // Unchanged
+                            html += `<div class="diff-line"><span class="line-number">${leftLineNumber++}</span>${escapeHtml(lineText)}</div>`;
+                        }
+                    }
+                }
+                
+                html += '</div></div>';
+                html += '<div class="col-6 ps-2"><h6 class="text-center mb-3">Modified Text</h6>';
+                html += '<div class="border rounded p-2">';
+                
+                let rightLineNumber = 1;
+                for (let i = 0; i < lineDiffs.length; i++) {
+                    const [_, rightLines] = lineDiffs[i];
+                    
+                    for (let j = 0; j < rightLines.length; j++) {
+                        const [operation, lineText] = rightLines[j];
+                        
+                        if (operation === 1) { // Added
+                            html += `<div class="diff-line"><span class="line-number">${rightLineNumber++}</span><span class="diff-added">${escapeHtml(lineText)}</span></div>`;
+                        } else { // Unchanged
+                            html += `<div class="diff-line"><span class="line-number">${rightLineNumber++}</span>${escapeHtml(lineText)}</div>`;
+                        }
+                    }
+                }
+                
+                html += '</div></div>';
+                html += '</div>';
+                
+                // Update diff output
+                diffOutputElem.innerHTML = html;
+                
+                // Count differences
+                let addedChars = 0;
+                let removedChars = 0;
+                
+                diffs.forEach(([operation, text]) => {
+                    if (operation === 1) {
+                        addedChars += text.length;
+                    } else if (operation === -1) {
+                        removedChars += text.length;
+                    }
+                });
+                
+                // Update diff stats
+                const totalDiffs = addedChars + removedChars;
+                diffStatsElem.innerHTML = `
+                    <strong>Statistics:</strong> 
+                    <span class="text-success">${addedChars} characters added</span>, 
+                    <span class="text-danger">${removedChars} characters removed</span>, 
+                    <span>${totalDiffs} total differences</span>
+                `;
+            }
+            
+            // Reset form function
+            function resetForm() {
+                // Clear inputs
+                originalTextElem.value = '';
+                modifiedTextElem.value = '';
+                
+                // Reset options
+                document.getElementById('inlineDiff').checked = true;
+                ignoreWhitespaceElem.checked = false;
+                ignoreCaseElem.checked = false;
+                
+                // Hide results
+                diffResultsElem.classList.add('d-none');
+            }
+            
+            // Helper function to escape HTML
+            function escapeHtml(text) {
+                return text
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+            
+            // Provide sample texts for easy testing (optional)
+            document.getElementById('originalText').placeholder = 
+                'Paste your original text here.\n\nExample:\nThis is a sample text.\nIt contains multiple lines.\nSome words will be changed.';
+            document.getElementById('modifiedText').placeholder = 
+                'Paste your modified text here.\n\nExample:\nThis is a sample text.\nIt contains several lines.\nSome words have been modified.';
+        });
+    </script>
+</body>
+</html> 

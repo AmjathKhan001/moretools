@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MD5 Hash Generator - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">MD5 Hash Generator</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <label for="inputType" class="form-label">Input Type</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="inputType" id="textInput" checked>
+                                <label class="btn btn-outline-primary" for="textInput">
+                                    <i class="fas fa-font"></i> Text
+                                </label>
+                                <input type="radio" class="btn-check" name="inputType" id="fileInput">
+                                <label class="btn btn-outline-primary" for="fileInput">
+                                    <i class="fas fa-file"></i> File
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="textInputSection">
+                            <div class="mb-4">
+                                <label for="textContent" class="form-label">Enter Text</label>
+                                <textarea class="form-control" id="textContent" rows="5" placeholder="Enter text to generate MD5 hash..."></textarea>
+                            </div>
+                        </div>
+
+                        <div id="fileInputSection" class="d-none">
+                            <div class="mb-4">
+                                <label for="fileInput" class="form-label">Select File</label>
+                                <input type="file" class="form-control" id="fileInput">
+                                <div class="form-text">Maximum file size: 100MB</div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary w-100" id="generateBtn">
+                            <i class="fas fa-hashtag"></i> Generate MD5 Hash
+                        </button>
+
+                        <div id="result" class="mt-4 d-none">
+                            <h5>Result</h5>
+                            <div class="position-relative">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="hashResult" readonly>
+                                    <button class="btn btn-outline-secondary" type="button" id="copyBtn">
+                                        <i class="fas fa-copy"></i> Copy
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="error" class="mt-4 d-none">
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle"></i> <span id="errorMessage"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>Generate MD5 hash values from text or files. MD5 is a widely used cryptographic hash function that produces a 128-bit (16-byte) hash value.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>Generate MD5 hash from text input</li>
+                            <li>Generate MD5 hash from file upload</li>
+                            <li>Support for large files (up to 100MB)</li>
+                            <li>One-click copy to clipboard</li>
+                            <li>Clear error messages</li>
+                            <li>Mobile-friendly interface</li>
+                            <li>Free to use</li>
+                        </ul>
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> Note: MD5 is not recommended for cryptographic security purposes as it is cryptographically broken. It is still useful for file integrity checks and other non-security applications.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="password-generator.html"><i class="fas fa-key"></i> Password Generator</a></li>
+                            <li><a href="ssl-checker.html"><i class="fas fa-shield-alt"></i> SSL Certificate Checker</a></li>
+                            <li><a href="base64-encoder.html"><i class="fas fa-key"></i> Base64 Encoder/Decoder</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- CryptoJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const textInput = document.getElementById('textInput');
+            const fileInput = document.getElementById('fileInput');
+            const textInputSection = document.getElementById('textInputSection');
+            const fileInputSection = document.getElementById('fileInputSection');
+            const textContent = document.getElementById('textContent');
+            const fileInputElement = document.getElementById('fileInput');
+            const generateBtn = document.getElementById('generateBtn');
+            const result = document.getElementById('result');
+            const hashResult = document.getElementById('hashResult');
+            const copyBtn = document.getElementById('copyBtn');
+            const error = document.getElementById('error');
+            const errorMessage = document.getElementById('errorMessage');
+
+            // Toggle between text and file input
+            textInput.addEventListener('change', function() {
+                textInputSection.classList.remove('d-none');
+                fileInputSection.classList.add('d-none');
+            });
+
+            fileInput.addEventListener('change', function() {
+                textInputSection.classList.add('d-none');
+                fileInputSection.classList.remove('d-none');
+            });
+
+            // Generate hash
+            generateBtn.addEventListener('click', async function() {
+                if (textInput.checked) {
+                    const text = textContent.value.trim();
+                    if (!text) {
+                        showError('Please enter some text');
+                        return;
+                    }
+                    const hash = CryptoJS.MD5(text).toString();
+                    showResult(hash);
+                } else {
+                    const file = fileInputElement.files[0];
+                    if (!file) {
+                        showError('Please select a file');
+                        return;
+                    }
+                    if (file.size > 100 * 1024 * 1024) { // 100MB limit
+                        showError('File size exceeds 100MB limit');
+                        return;
+                    }
+                    try {
+                        const buffer = await file.arrayBuffer();
+                        const wordArray = CryptoJS.lib.WordArray.create(buffer);
+                        const hash = CryptoJS.MD5(wordArray).toString();
+                        showResult(hash);
+                    } catch (e) {
+                        showError('Error processing file: ' + e.message);
+                    }
+                }
+            });
+
+            // Copy hash
+            copyBtn.addEventListener('click', function() {
+                navigator.clipboard.writeText(hashResult.value)
+                    .then(() => {
+                        const originalText = copyBtn.innerHTML;
+                        copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        setTimeout(() => {
+                            copyBtn.innerHTML = originalText;
+                        }, 2000);
+                    });
+            });
+
+            function showResult(hash) {
+                hashResult.value = hash;
+                result.classList.remove('d-none');
+                error.classList.add('d-none');
+            }
+
+            function showError(message) {
+                errorMessage.textContent = message;
+                error.classList.remove('d-none');
+                result.classList.add('d-none');
+            }
+        });
+    </script>
+</body>
+</html> 

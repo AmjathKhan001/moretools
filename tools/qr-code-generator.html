@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">QR Code Generator</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <label for="contentType" class="form-label">QR Code Content Type</label>
+                            <select class="form-select" id="contentType">
+                                <option value="text" selected>Text/URL</option>
+                                <option value="email">Email Address</option>
+                                <option value="phone">Phone Number</option>
+                                <option value="sms">SMS Message</option>
+                                <option value="wifi">WiFi Network</option>
+                                <option value="vcard">Contact Information</option>
+                            </select>
+                        </div>
+
+                        <!-- Text/URL Input -->
+                        <div id="textInput" class="content-input">
+                            <div class="mb-3">
+                                <label for="textContent" class="form-label">Text or URL</label>
+                                <input type="text" class="form-control" id="textContent" placeholder="Enter text or URL">
+                            </div>
+                        </div>
+
+                        <!-- Email Input -->
+                        <div id="emailInput" class="content-input d-none">
+                            <div class="mb-3">
+                                <label for="emailAddress" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="emailAddress" placeholder="example@domain.com">
+                            </div>
+                            <div class="mb-3">
+                                <label for="emailSubject" class="form-label">Subject (optional)</label>
+                                <input type="text" class="form-control" id="emailSubject" placeholder="Email subject">
+                            </div>
+                            <div class="mb-3">
+                                <label for="emailBody" class="form-label">Message (optional)</label>
+                                <textarea class="form-control" id="emailBody" rows="3" placeholder="Email message"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Phone Number Input -->
+                        <div id="phoneInput" class="content-input d-none">
+                            <div class="mb-3">
+                                <label for="phoneNumber" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phoneNumber" placeholder="+1234567890">
+                                <div class="form-text">Include country code for international numbers (e.g., +1 for US)</div>
+                            </div>
+                        </div>
+
+                        <!-- SMS Input -->
+                        <div id="smsInput" class="content-input d-none">
+                            <div class="mb-3">
+                                <label for="smsNumber" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="smsNumber" placeholder="+1234567890">
+                            </div>
+                            <div class="mb-3">
+                                <label for="smsMessage" class="form-label">Message</label>
+                                <textarea class="form-control" id="smsMessage" rows="3" placeholder="SMS message text"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- WiFi Input -->
+                        <div id="wifiInput" class="content-input d-none">
+                            <div class="mb-3">
+                                <label for="wifiSsid" class="form-label">Network Name (SSID)</label>
+                                <input type="text" class="form-control" id="wifiSsid" placeholder="WiFi network name">
+                            </div>
+                            <div class="mb-3">
+                                <label for="wifiType" class="form-label">Security Type</label>
+                                <select class="form-select" id="wifiType">
+                                    <option value="WPA">WPA/WPA2/WPA3</option>
+                                    <option value="WEP">WEP</option>
+                                    <option value="nopass">No Password</option>
+                                </select>
+                            </div>
+                            <div class="mb-3" id="wifiPasswordField">
+                                <label for="wifiPassword" class="form-label">Password</label>
+                                <input type="text" class="form-control" id="wifiPassword" placeholder="WiFi password">
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="wifiHidden">
+                                    <label class="form-check-label" for="wifiHidden">Hidden Network</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- vCard Input -->
+                        <div id="vcardInput" class="content-input d-none">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="vcardFirstName" class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="vcardFirstName" placeholder="First name">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="vcardLastName" class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" id="vcardLastName" placeholder="Last name">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="vcardCompany" class="form-label">Company (optional)</label>
+                                <input type="text" class="form-control" id="vcardCompany" placeholder="Company name">
+                            </div>
+                            <div class="mb-3">
+                                <label for="vcardTitle" class="form-label">Job Title (optional)</label>
+                                <input type="text" class="form-control" id="vcardTitle" placeholder="Job title">
+                            </div>
+                            <div class="mb-3">
+                                <label for="vcardPhone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="vcardPhone" placeholder="Phone number">
+                            </div>
+                            <div class="mb-3">
+                                <label for="vcardEmail" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="vcardEmail" placeholder="Email address">
+                            </div>
+                            <div class="mb-3">
+                                <label for="vcardWebsite" class="form-label">Website (optional)</label>
+                                <input type="url" class="form-control" id="vcardWebsite" placeholder="https://yourwebsite.com">
+                            </div>
+                            <div class="mb-3">
+                                <label for="vcardAddress" class="form-label">Address (optional)</label>
+                                <textarea class="form-control" id="vcardAddress" rows="2" placeholder="Full address"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="qrSize" class="form-label">QR Code Size</label>
+                                <div class="input-group mb-3">
+                                    <input type="number" class="form-control" id="qrSize" value="250" min="100" max="1000" step="10">
+                                    <span class="input-group-text">pixels</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="qrColor" class="form-label">QR Code Color</label>
+                                <input type="color" class="form-control form-control-color w-100" id="qrColor" value="#000000">
+                            </div>
+                        </div>
+
+                        <button id="generateBtn" class="btn btn-primary w-100 mb-4">
+                            <i class="fas fa-qrcode"></i> Generate QR Code
+                        </button>
+
+                        <div id="result" class="d-none text-center">
+                            <div class="mb-3">
+                                <div id="qrCodeContainer" class="bg-light p-3 rounded d-inline-block"></div>
+                            </div>
+                            <div class="mb-3">
+                                <button id="downloadBtn" class="btn btn-success">
+                                    <i class="fas fa-download"></i> Download QR Code
+                                </button>
+                                <button id="resetBtn" class="btn btn-outline-secondary ms-2">
+                                    <i class="fas fa-redo"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>Create customized QR codes for various purposes - from simple text and URLs to contact information and WiFi network credentials. QR codes (Quick Response codes) are scannable by smartphones and other devices to quickly access information.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>Generate QR codes for multiple content types:
+                                <ul>
+                                    <li><strong>Text/URL:</strong> Create QR codes for plain text or website links</li>
+                                    <li><strong>Email:</strong> Generate QR codes that open email clients with pre-filled addresses, subjects, and messages</li>
+                                    <li><strong>Phone:</strong> Create QR codes that dial phone numbers when scanned</li>
+                                    <li><strong>SMS:</strong> Generate QR codes that open SMS messages with pre-filled numbers and text</li>
+                                    <li><strong>WiFi:</strong> Create QR codes that automatically connect to WiFi networks</li>
+                                    <li><strong>vCard:</strong> Generate QR codes with complete contact information</li>
+                                </ul>
+                            </li>
+                            <li>Customize QR code size and color</li>
+                            <li>Download QR codes as PNG images</li>
+                            <li>Client-side processing (your data never leaves your browser)</li>
+                            <li>Mobile-friendly interface</li>
+                            <li>Free to use</li>
+                        </ul>
+                        <h5>How to Use QR Codes</h5>
+                        <ul>
+                            <li>Business cards and marketing materials</li>
+                            <li>Product packaging and information</li>
+                            <li>Event tickets and check-ins</li>
+                            <li>Restaurant menus and ordering systems</li>
+                            <li>Educational materials and interactive learning</li>
+                            <li>Social media profiles and contact sharing</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="url-encoder.html"><i class="fas fa-link"></i> URL Encoder/Decoder</a></li>
+                            <li><a href="base64-encoder.html"><i class="fas fa-exchange-alt"></i> Base64 Encoder/Decoder</a></li>
+                            <li><a href="text-case-converter.html"><i class="fas fa-font"></i> Text Case Converter</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- QRCode.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements for input types
+            const contentType = document.getElementById('contentType');
+            const inputContainers = document.querySelectorAll('.content-input');
+            
+            // Get DOM elements for QR code settings
+            const qrSize = document.getElementById('qrSize');
+            const qrColor = document.getElementById('qrColor');
+            
+            // Get DOM elements for buttons and results
+            const generateBtn = document.getElementById('generateBtn');
+            const result = document.getElementById('result');
+            const qrCodeContainer = document.getElementById('qrCodeContainer');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const resetBtn = document.getElementById('resetBtn');
+
+            // Toggle between different input types
+            contentType.addEventListener('change', function() {
+                // Hide all input containers
+                inputContainers.forEach(container => {
+                    container.classList.add('d-none');
+                });
+                
+                // Show selected input container
+                const selectedInput = document.getElementById(`${this.value}Input`);
+                if (selectedInput) {
+                    selectedInput.classList.remove('d-none');
+                }
+                
+                // Special case for WiFi input
+                if (this.value === 'wifi') {
+                    updateWifiPasswordField();
+                }
+            });
+
+            // Update WiFi password field visibility based on security type
+            document.getElementById('wifiType').addEventListener('change', updateWifiPasswordField);
+            
+            function updateWifiPasswordField() {
+                const wifiType = document.getElementById('wifiType').value;
+                const wifiPasswordField = document.getElementById('wifiPasswordField');
+                
+                if (wifiType === 'nopass') {
+                    wifiPasswordField.classList.add('d-none');
+                } else {
+                    wifiPasswordField.classList.remove('d-none');
+                }
+            }
+
+            // Generate QR code function
+            function generateQRCode() {
+                // Get QR code content based on selected type
+                const type = contentType.value;
+                let content = '';
+                
+                switch (type) {
+                    case 'text':
+                        content = document.getElementById('textContent').value.trim();
+                        break;
+                    case 'email':
+                        const email = document.getElementById('emailAddress').value.trim();
+                        const subject = document.getElementById('emailSubject').value.trim();
+                        const body = document.getElementById('emailBody').value.trim();
+                        
+                        content = `mailto:${email}`;
+                        
+                        if (subject || body) {
+                            content += '?';
+                            if (subject) content += `subject=${encodeURIComponent(subject)}`;
+                            if (subject && body) content += '&';
+                            if (body) content += `body=${encodeURIComponent(body)}`;
+                        }
+                        break;
+                    case 'phone':
+                        const phone = document.getElementById('phoneNumber').value.trim();
+                        content = `tel:${phone.replace(/\s+/g, '')}`;
+                        break;
+                    case 'sms':
+                        const smsNumber = document.getElementById('smsNumber').value.trim();
+                        const smsMessage = document.getElementById('smsMessage').value.trim();
+                        
+                        content = `sms:${smsNumber.replace(/\s+/g, '')}`;
+                        if (smsMessage) {
+                            content += `?body=${encodeURIComponent(smsMessage)}`;
+                        }
+                        break;
+                    case 'wifi':
+                        const ssid = document.getElementById('wifiSsid').value.trim();
+                        const wifiType = document.getElementById('wifiType').value;
+                        const password = wifiType !== 'nopass' ? document.getElementById('wifiPassword').value : '';
+                        const hidden = document.getElementById('wifiHidden').checked;
+                        
+                        content = `WIFI:S:${ssid};T:${wifiType};P:${password};${hidden ? 'H:true' : ''};`;
+                        break;
+                    case 'vcard':
+                        const firstName = document.getElementById('vcardFirstName').value.trim();
+                        const lastName = document.getElementById('vcardLastName').value.trim();
+                        const company = document.getElementById('vcardCompany').value.trim();
+                        const title = document.getElementById('vcardTitle').value.trim();
+                        const vcardPhone = document.getElementById('vcardPhone').value.trim();
+                        const vcardEmail = document.getElementById('vcardEmail').value.trim();
+                        const website = document.getElementById('vcardWebsite').value.trim();
+                        const address = document.getElementById('vcardAddress').value.trim();
+                        
+                        content = 'BEGIN:VCARD\nVERSION:3.0\n';
+                        content += `N:${lastName};${firstName};;;\n`;
+                        content += `FN:${firstName} ${lastName}\n`;
+                        if (company) content += `ORG:${company}\n`;
+                        if (title) content += `TITLE:${title}\n`;
+                        if (vcardPhone) content += `TEL;TYPE=CELL:${vcardPhone}\n`;
+                        if (vcardEmail) content += `EMAIL:${vcardEmail}\n`;
+                        if (website) content += `URL:${website}\n`;
+                        if (address) content += `ADR:;;${address};;;;\n`;
+                        content += 'END:VCARD';
+                        break;
+                }
+                
+                // Validate content
+                if (!content) {
+                    alert('Please enter content for the QR code.');
+                    return;
+                }
+                
+                // Clear previous QR code
+                qrCodeContainer.innerHTML = '';
+                
+                // Get QR code options
+                const size = parseInt(qrSize.value) || 250;
+                const color = qrColor.value || '#000000';
+                
+                // Generate QR code
+                QRCode.toCanvas(
+                    document.createElement('canvas'),
+                    content,
+                    {
+                        width: size,
+                        margin: 4,
+                        color: {
+                            dark: color,
+                            light: '#ffffff'
+                        }
+                    },
+                    function(error, canvas) {
+                        if (error) {
+                            console.error(error);
+                            alert('Error generating QR code. Please try again.');
+                            return;
+                        }
+                        
+                        // Display QR code
+                        qrCodeContainer.appendChild(canvas);
+                        
+                        // Show result section
+                        result.classList.remove('d-none');
+                    }
+                );
+            }
+
+            // Download QR code function
+            function downloadQRCode() {
+                const canvas = qrCodeContainer.querySelector('canvas');
+                if (!canvas) return;
+                
+                // Create a download link
+                const link = document.createElement('a');
+                link.download = 'qrcode.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }
+
+            // Reset form function
+            function resetForm() {
+                // Hide result section
+                result.classList.add('d-none');
+                
+                // Reset all form inputs
+                document.querySelectorAll('input[type=text], input[type=email], input[type=tel], input[type=url], textarea').forEach(input => {
+                    input.value = '';
+                });
+                
+                // Reset checkboxes
+                document.querySelectorAll('input[type=checkbox]').forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                
+                // Reset selects
+                document.querySelectorAll('select').forEach(select => {
+                    select.selectedIndex = 0;
+                });
+                
+                // Reset QR code settings
+                qrSize.value = '250';
+                qrColor.value = '#000000';
+                
+                // Reset to text input type
+                contentType.value = 'text';
+                contentType.dispatchEvent(new Event('change'));
+            }
+
+            // Button event listeners
+            generateBtn.addEventListener('click', generateQRCode);
+            downloadBtn.addEventListener('click', downloadQRCode);
+            resetBtn.addEventListener('click', resetForm);
+        });
+    </script>
+</body>
+</html> 

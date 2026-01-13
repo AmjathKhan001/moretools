@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML to Markdown Converter - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- CodeMirror CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/xml/xml.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/markdown/markdown.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">HTML to Markdown Converter</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5>HTML Input</h5>
+                                <textarea id="htmlEditor" class="form-control" rows="10" placeholder="Paste your HTML here..."></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <h5>Markdown Output</h5>
+                                <textarea id="markdownEditor" class="form-control" rows="10" readonly placeholder="Markdown output will appear here..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <button class="btn btn-primary w-100" id="convertBtn">
+                                    <i class="fas fa-exchange-alt"></i> Convert HTML to Markdown
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-outline-primary w-100" id="copyBtn">
+                                    <i class="fas fa-copy"></i> Copy Markdown
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>Options</h5>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="headingStyle" checked>
+                                        <label class="form-check-label" for="headingStyle">
+                                            Use ATX headings (# instead of underlines)
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="bulletListMarker" checked>
+                                        <label class="form-check-label" for="bulletListMarker">
+                                            Use * for bullet lists
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="codeBlockStyle" checked>
+                                        <label class="form-check-label" for="codeBlockStyle">
+                                            Use ``` for code blocks
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="error" class="mt-4 d-none">
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle"></i> <span id="errorMessage"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>Convert HTML code to Markdown format with customizable options. This tool is perfect for developers, writers, and content creators who need to convert their content between HTML and Markdown.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>Convert complex HTML to clean Markdown</li>
+                            <li>Customizable conversion options</li>
+                            <li>Syntax highlighting for both HTML and Markdown</li>
+                            <li>One-click copy to clipboard</li>
+                            <li>Preserves headings, lists, links, images, and code blocks</li>
+                            <li>Mobile-friendly interface</li>
+                            <li>Free to use</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="json-formatter.html"><i class="fas fa-code"></i> JSON Formatter</a></li>
+                            <li><a href="css-minifier.html"><i class="fas fa-compress-alt"></i> CSS Minifier</a></li>
+                            <li><a href="regex-tester.html"><i class="fas fa-search"></i> Regular Expression Tester</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- CodeMirror JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/markdown/markdown.min.js"></script>
+    <!-- Turndown JS (HTML to Markdown) -->
+    <script src="https://unpkg.com/turndown/dist/turndown.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const htmlEditor = document.getElementById('htmlEditor');
+            const markdownEditor = document.getElementById('markdownEditor');
+            const convertBtn = document.getElementById('convertBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const headingStyle = document.getElementById('headingStyle');
+            const bulletListMarker = document.getElementById('bulletListMarker');
+            const codeBlockStyle = document.getElementById('codeBlockStyle');
+            const error = document.getElementById('error');
+            const errorMessage = document.getElementById('errorMessage');
+
+            // Initialize CodeMirror for HTML
+            const htmlCodeMirror = CodeMirror.fromTextArea(htmlEditor, {
+                mode: "htmlmixed",
+                theme: "monokai",
+                lineNumbers: true,
+                lineWrapping: true
+            });
+
+            // Initialize CodeMirror for Markdown
+            const markdownCodeMirror = CodeMirror.fromTextArea(markdownEditor, {
+                mode: "markdown",
+                theme: "monokai",
+                lineNumbers: true,
+                lineWrapping: true,
+                readOnly: true
+            });
+
+            // Convert HTML to Markdown
+            convertBtn.addEventListener('click', function() {
+                try {
+                    const html = htmlCodeMirror.getValue();
+                    if (!html.trim()) {
+                        showError('Please enter some HTML code');
+                        return;
+                    }
+
+                    // Initialize Turndown with options
+                    const turndownService = new TurndownService({
+                        headingStyle: headingStyle.checked ? 'atx' : 'setext',
+                        bulletListMarker: bulletListMarker.checked ? '*' : '-',
+                        codeBlockStyle: codeBlockStyle.checked ? 'fenced' : 'indented'
+                    });
+
+                    // Convert HTML to Markdown
+                    const markdown = turndownService.turndown(html);
+                    
+                    // Update Markdown editor
+                    markdownCodeMirror.setValue(markdown);
+                    error.classList.add('d-none');
+                } catch (e) {
+                    showError('Error converting HTML: ' + e.message);
+                }
+            });
+
+            // Copy Markdown to clipboard
+            copyBtn.addEventListener('click', function() {
+                const markdown = markdownCodeMirror.getValue();
+                if (!markdown.trim()) {
+                    showError('No markdown to copy');
+                    return;
+                }
+
+                navigator.clipboard.writeText(markdown)
+                    .then(() => {
+                        const originalText = copyBtn.innerHTML;
+                        copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        setTimeout(() => {
+                            copyBtn.innerHTML = originalText;
+                        }, 2000);
+                    });
+            });
+
+            function showError(message) {
+                errorMessage.textContent = message;
+                error.classList.remove('d-none');
+            }
+        });
+    </script>
+</body>
+</html> 

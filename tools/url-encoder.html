@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Encoder/Decoder - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">URL Encoder/Decoder</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <div class="btn-group w-100" role="group" aria-label="Operation type">
+                                <input type="radio" class="btn-check" name="operation" id="encodeBtn" checked>
+                                <label class="btn btn-outline-primary" for="encodeBtn">
+                                    <i class="fas fa-lock"></i> Encode URL
+                                </label>
+                                <input type="radio" class="btn-check" name="operation" id="decodeBtn">
+                                <label class="btn btn-outline-primary" for="decodeBtn">
+                                    <i class="fas fa-unlock"></i> Decode URL
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="encodingType" class="form-label">Encoding Type</label>
+                            <select class="form-select" id="encodingType">
+                                <option value="standard">Standard URL Encoding (encodeURI)</option>
+                                <option value="component" selected>Component Encoding (encodeURIComponent)</option>
+                                <option value="all">Encode All Characters</option>
+                            </select>
+                            <div class="form-text" id="encodingTypeHelp">
+                                Component encoding is best for parameters or query string values.
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="inputText" class="form-label">Input</label>
+                            <textarea class="form-control" id="inputText" rows="5" placeholder="Enter text to encode or decode..."></textarea>
+                        </div>
+
+                        <button class="btn btn-primary w-100" id="convertBtn">
+                            <i class="fas fa-exchange-alt"></i> Process
+                        </button>
+
+                        <div id="result" class="mt-4 d-none">
+                            <label for="outputText" class="form-label">Result</label>
+                            <div class="position-relative">
+                                <textarea class="form-control" id="outputText" rows="5" readonly></textarea>
+                                <button class="btn btn-sm btn-success position-absolute top-0 end-0 m-2" id="copyBtn">
+                                    <i class="fas fa-copy"></i> Copy
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="error" class="mt-4 d-none">
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle"></i> <span id="errorMessage"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>Encode or decode URLs and URL components. This tool helps you properly format URLs by replacing special characters with their percent-encoded equivalents or decoding encoded URLs back to readable text.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>Encode URLs for safe transmission</li>
+                            <li>Decode encoded URLs back to readable text</li>
+                            <li>Three encoding modes:
+                                <ul>
+                                    <li><strong>Standard URL Encoding:</strong> Encodes special characters, preserving URL structure (/, :, &, =, etc.)</li>
+                                    <li><strong>Component Encoding:</strong> Encodes all special characters, ideal for query parameters</li>
+                                    <li><strong>Encode All Characters:</strong> Encodes every character including alphanumerics</li>
+                                </ul>
+                            </li>
+                            <li>One-click copy to clipboard</li>
+                            <li>Client-side processing (your data never leaves your browser)</li>
+                            <li>Mobile-friendly interface</li>
+                            <li>Free to use</li>
+                        </ul>
+                        <h5>Common Use Cases</h5>
+                        <ul>
+                            <li>Preparing query string parameters for URLs</li>
+                            <li>Decoding URL parameters for analysis</li>
+                            <li>Troubleshooting URL encoding issues</li>
+                            <li>Ensuring special characters are properly transmitted in URLs</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="base64-encoder.html"><i class="fas fa-exchange-alt"></i> Base64 Encoder/Decoder</a></li>
+                            <li><a href="sha256-generator.html"><i class="fas fa-hashtag"></i> SHA-256 Hash Generator</a></li>
+                            <li><a href="ssl-checker.html"><i class="fas fa-shield-alt"></i> SSL Certificate Checker</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const encodeBtn = document.getElementById('encodeBtn');
+            const decodeBtn = document.getElementById('decodeBtn');
+            const encodingType = document.getElementById('encodingType');
+            const encodingTypeHelp = document.getElementById('encodingTypeHelp');
+            const inputText = document.getElementById('inputText');
+            const convertBtn = document.getElementById('convertBtn');
+            const result = document.getElementById('result');
+            const outputText = document.getElementById('outputText');
+            const copyBtn = document.getElementById('copyBtn');
+            const error = document.getElementById('error');
+            const errorMessage = document.getElementById('errorMessage');
+
+            // Update encoding type help text based on encoding type
+            encodingType.addEventListener('change', function() {
+                if (decodeBtn.checked) {
+                    encodingTypeHelp.textContent = 'Select the encoding type used in the input text.';
+                    return;
+                }
+
+                switch(encodingType.value) {
+                    case 'standard':
+                        encodingTypeHelp.textContent = 'Standard encoding preserves URL structure characters (/, :, &, =, etc.).';
+                        break;
+                    case 'component':
+                        encodingTypeHelp.textContent = 'Component encoding is best for parameters or query string values.';
+                        break;
+                    case 'all':
+                        encodingTypeHelp.textContent = 'Encodes every character including alphanumerics.';
+                        break;
+                }
+            });
+
+            // Update UI when switching between encode/decode
+            encodeBtn.addEventListener('change', function() {
+                encodingType.disabled = false;
+                encodingType.addEventListener('change', updateEncodingHelp);
+                updateEncodingHelp();
+                convertBtn.innerHTML = '<i class="fas fa-exchange-alt"></i> Encode';
+                inputText.placeholder = 'Enter text to encode...';
+            });
+
+            decodeBtn.addEventListener('change', function() {
+                encodingType.disabled = false;
+                encodingTypeHelp.textContent = 'Select the encoding type used in the input text.';
+                convertBtn.innerHTML = '<i class="fas fa-exchange-alt"></i> Decode';
+                inputText.placeholder = 'Enter URL to decode...';
+            });
+
+            function updateEncodingHelp() {
+                encodingType.dispatchEvent(new Event('change'));
+            }
+
+            // Process button click
+            convertBtn.addEventListener('click', function() {
+                const text = inputText.value.trim();
+                if (!text) {
+                    showError('Please enter some text');
+                    return;
+                }
+
+                try {
+                    let processed;
+                    
+                    if (encodeBtn.checked) {
+                        // Encoding
+                        switch(encodingType.value) {
+                            case 'standard':
+                                processed = encodeURI(text);
+                                break;
+                            case 'component':
+                                processed = encodeURIComponent(text);
+                                break;
+                            case 'all':
+                                processed = Array.from(text)
+                                    .map(char => '%' + char.charCodeAt(0).toString(16).padStart(2, '0'))
+                                    .join('').toUpperCase();
+                                break;
+                        }
+                    } else {
+                        // Decoding
+                        try {
+                            switch(encodingType.value) {
+                                case 'standard':
+                                case 'component':
+                                    processed = decodeURIComponent(text);
+                                    break;
+                                case 'all':
+                                    processed = text.replace(/%([0-9A-F]{2})/gi, (match, p1) => {
+                                        return String.fromCharCode(parseInt(p1, 16));
+                                    });
+                                    break;
+                            }
+                        } catch (e) {
+                            throw new Error('Invalid encoding format. Try a different decoding method.');
+                        }
+                    }
+
+                    outputText.value = processed;
+                    result.classList.remove('d-none');
+                    error.classList.add('d-none');
+                } catch (e) {
+                    showError(e.message);
+                }
+            });
+
+            // Copy result
+            copyBtn.addEventListener('click', function() {
+                navigator.clipboard.writeText(outputText.value)
+                    .then(() => {
+                        const originalText = copyBtn.innerHTML;
+                        copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        setTimeout(() => {
+                            copyBtn.innerHTML = originalText;
+                        }, 2000);
+                    });
+            });
+
+            // Show error
+            function showError(message) {
+                errorMessage.textContent = message;
+                error.classList.remove('d-none');
+                result.classList.add('d-none');
+            }
+
+            // Initialize
+            updateEncodingHelp();
+        });
+    </script>
+</body>
+</html> 

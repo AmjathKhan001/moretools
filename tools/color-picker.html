@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Picker & Converter - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .color-preview {
+            width: 100%;
+            height: 150px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            transition: background-color 0.3s ease;
+        }
+        .color-slider {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        .color-format {
+            font-family: monospace;
+            font-size: 1.1em;
+            cursor: pointer;
+        }
+        .copy-tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        .copy-tooltip .tooltip-text {
+            visibility: hidden;
+            width: 70px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -35px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .copy-tooltip .tooltip-text::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #555 transparent transparent transparent;
+        }
+        .palette-color {
+            width: 40px;
+            height: 40px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            border: 1px solid #ccc;
+            display: inline-block;
+        }
+        .contrast-preview {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .sample-text {
+            padding: 5px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">Color Picker & Converter</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="color-preview" id="colorPreview"></div>
+                                <div class="input-group mb-3">
+                                    <span class="input-group-text">Color</span>
+                                    <input type="color" class="form-control form-control-color" id="colorPicker" value="#4e73df" title="Choose color">
+                                    <input type="text" class="form-control" id="colorInput" value="#4e73df" placeholder="Enter color (hex, rgb, hsl)">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h5>Color Sliders</h5>
+                                <div class="mb-2">
+                                    <label for="redSlider" class="form-label d-flex justify-content-between">
+                                        <span>Red (R)</span>
+                                        <span id="redValue">78</span>
+                                    </label>
+                                    <input type="range" class="form-range color-slider" min="0" max="255" value="78" id="redSlider">
+                                </div>
+                                <div class="mb-2">
+                                    <label for="greenSlider" class="form-label d-flex justify-content-between">
+                                        <span>Green (G)</span>
+                                        <span id="greenValue">115</span>
+                                    </label>
+                                    <input type="range" class="form-range color-slider" min="0" max="255" value="115" id="greenSlider">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="blueSlider" class="form-label d-flex justify-content-between">
+                                        <span>Blue (B)</span>
+                                        <span id="blueValue">223</span>
+                                    </label>
+                                    <input type="range" class="form-range color-slider" min="0" max="255" value="223" id="blueSlider">
+                                </div>
+                                <div class="mb-2">
+                                    <label for="alphaSlider" class="form-label d-flex justify-content-between">
+                                        <span>Alpha (A)</span>
+                                        <span id="alphaValue">100%</span>
+                                    </label>
+                                    <input type="range" class="form-range color-slider" min="0" max="100" value="100" id="alphaSlider">
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5>Color Values</h5>
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <label>HEX:</label>
+                                        <div class="copy-tooltip">
+                                            <span id="hexValue" class="color-format" onclick="copyToClipboard('hexValue')">#4e73df</span>
+                                            <span class="tooltip-text" id="hexTooltip">Copy</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <label>RGB:</label>
+                                        <div class="copy-tooltip">
+                                            <span id="rgbValue" class="color-format" onclick="copyToClipboard('rgbValue')">rgb(78, 115, 223)</span>
+                                            <span class="tooltip-text" id="rgbTooltip">Copy</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <label>HSL:</label>
+                                        <div class="copy-tooltip">
+                                            <span id="hslValue" class="color-format" onclick="copyToClipboard('hslValue')">hsl(224, 65%, 59%)</span>
+                                            <span class="tooltip-text" id="hslTooltip">Copy</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <label>RGBA:</label>
+                                        <div class="copy-tooltip">
+                                            <span id="rgbaValue" class="color-format" onclick="copyToClipboard('rgbaValue')">rgba(78, 115, 223, 1)</span>
+                                            <span class="tooltip-text" id="rgbaTooltip">Copy</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <label>HSLA:</label>
+                                        <div class="copy-tooltip">
+                                            <span id="hslaValue" class="color-format" onclick="copyToClipboard('hslaValue')">hsla(224, 65%, 59%, 1)</span>
+                                            <span class="tooltip-text" id="hslaTooltip">Copy</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h5>Accessibility</h5>
+                                <div class="contrast-preview" id="contrastPreview">
+                                    <div class="sample-text" id="textOnColor">Text on this color</div>
+                                    <div class="sample-text bg-white text-dark" id="colorOnWhite">This color on white</div>
+                                    <div class="sample-text bg-dark text-white" id="colorOnBlack">This color on black</div>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="d-flex justify-content-between">
+                                        <label>Contrast on white:</label>
+                                        <span id="whiteContrast">8.15:1</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <label>Contrast on black:</label>
+                                        <span id="blackContrast">2.57:1</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5>Color Palette</h5>
+                        <div class="mb-3">
+                            <div class="d-flex flex-wrap" id="colorPalette">
+                                <!-- Generated color variations will go here -->
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-primary" id="randomColorBtn">
+                            <i class="fas fa-random"></i> Random Color
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="resetBtn">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>The Color Picker & Converter is a comprehensive tool for selecting, adjusting, and converting colors between different formats used in web design and development.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li><strong>Interactive color picker:</strong> Select colors visually with the built-in browser color picker</li>
+                            <li><strong>RGB sliders:</strong> Fine-tune colors by adjusting RGB values with sliders</li>
+                            <li><strong>Multiple format conversion:</strong> Instantly convert colors between HEX, RGB, RGBA, HSL, and HSLA formats</li>
+                            <li><strong>Color accessibility:</strong> Check contrast ratios for accessibility compliance (WCAG guidelines)</li>
+                            <li><strong>Color palette generation:</strong> Generate variations including lighter and darker shades</li>
+                            <li><strong>One-click copy:</strong> Copy any color format to clipboard with a single click</li>
+                            <li><strong>Format parsing:</strong> Enter colors in any supported format and get immediate conversions</li>
+                            <li><strong>Real-time preview:</strong> See your color changes instantly</li>
+                            <li><strong>Client-side processing:</strong> All calculations happen in your browser for privacy</li>
+                            <li><strong>Mobile-friendly interface:</strong> Use on any device</li>
+                        </ul>
+                        <h5>Use Cases</h5>
+                        <ul>
+                            <li>Web designers selecting colors for websites and interfaces</li>
+                            <li>Developers needing specific color codes for CSS, JavaScript, or other languages</li>
+                            <li>Checking colors for accessibility compliance</li>
+                            <li>Creating consistent color palettes for design systems</li>
+                            <li>Converting colors between formats for different applications</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="css-minifier.html"><i class="fas fa-compress-alt"></i> CSS Minifier</a></li>
+                            <li><a href="html-minifier.html"><i class="fas fa-compress-alt"></i> HTML Minifier</a></li>
+                            <li><a href="json-formatter.html"><i class="fas fa-code"></i> JSON Formatter</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements
+            const colorPreview = document.getElementById('colorPreview');
+            const colorPicker = document.getElementById('colorPicker');
+            const colorInput = document.getElementById('colorInput');
+            const redSlider = document.getElementById('redSlider');
+            const greenSlider = document.getElementById('greenSlider');
+            const blueSlider = document.getElementById('blueSlider');
+            const alphaSlider = document.getElementById('alphaSlider');
+            const redValue = document.getElementById('redValue');
+            const greenValue = document.getElementById('greenValue');
+            const blueValue = document.getElementById('blueValue');
+            const alphaValue = document.getElementById('alphaValue');
+            const hexValue = document.getElementById('hexValue');
+            const rgbValue = document.getElementById('rgbValue');
+            const hslValue = document.getElementById('hslValue');
+            const rgbaValue = document.getElementById('rgbaValue');
+            const hslaValue = document.getElementById('hslaValue');
+            const randomColorBtn = document.getElementById('randomColorBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const colorPalette = document.getElementById('colorPalette');
+            const contrastPreview = document.getElementById('contrastPreview');
+            const textOnColor = document.getElementById('textOnColor');
+            const colorOnWhite = document.getElementById('colorOnWhite');
+            const colorOnBlack = document.getElementById('colorOnBlack');
+            const whiteContrast = document.getElementById('whiteContrast');
+            const blackContrast = document.getElementById('blackContrast');
+            
+            // Initial color
+            const defaultColor = '#4e73df';
+            
+            // Event listeners
+            colorPicker.addEventListener('input', updateFromColorPicker);
+            colorInput.addEventListener('input', updateFromTextInput);
+            redSlider.addEventListener('input', updateFromSliders);
+            greenSlider.addEventListener('input', updateFromSliders);
+            blueSlider.addEventListener('input', updateFromSliders);
+            alphaSlider.addEventListener('input', updateFromSliders);
+            randomColorBtn.addEventListener('click', generateRandomColor);
+            resetBtn.addEventListener('click', resetToDefault);
+            
+            // Initialize
+            updateColorPalette(colorToRgb(defaultColor));
+            
+            // Update color from the color picker
+            function updateFromColorPicker() {
+                const hexColor = colorPicker.value;
+                colorInput.value = hexColor;
+                updateColor(hexColor);
+            }
+            
+            // Update color from the text input
+            function updateFromTextInput() {
+                try {
+                    const inputValue = colorInput.value.trim();
+                    const rgb = parseColorToRgb(inputValue);
+                    
+                    if (rgb) {
+                        updateColor(`rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${rgb.a})`);
+                        colorPicker.value = rgbToHex(rgb.r, rgb.g, rgb.b);
+                    }
+                } catch (e) {
+                    console.error("Invalid color format", e);
+                }
+            }
+            
+            // Update color from the RGB sliders
+            function updateFromSliders() {
+                const r = parseInt(redSlider.value);
+                const g = parseInt(greenSlider.value);
+                const b = parseInt(blueSlider.value);
+                const a = parseInt(alphaSlider.value) / 100;
+                
+                redValue.textContent = r;
+                greenValue.textContent = g;
+                blueValue.textContent = b;
+                alphaValue.textContent = `${alphaSlider.value}%`;
+                
+                const hexColor = rgbToHex(r, g, b);
+                colorPicker.value = hexColor;
+                colorInput.value = hexColor;
+                
+                updateColor(`rgba(${r}, ${g}, ${b}, ${a})`);
+            }
+            
+            // Generate a random color
+            function generateRandomColor() {
+                const r = Math.floor(Math.random() * 256);
+                const g = Math.floor(Math.random() * 256);
+                const b = Math.floor(Math.random() * 256);
+                
+                redSlider.value = r;
+                greenSlider.value = g;
+                blueSlider.value = b;
+                alphaSlider.value = 100;
+                
+                redValue.textContent = r;
+                greenValue.textContent = g;
+                blueValue.textContent = b;
+                alphaValue.textContent = '100%';
+                
+                const hexColor = rgbToHex(r, g, b);
+                colorPicker.value = hexColor;
+                colorInput.value = hexColor;
+                
+                updateColor(`rgba(${r}, ${g}, ${b}, 1)`);
+            }
+            
+            // Reset to default color
+            function resetToDefault() {
+                const rgb = colorToRgb(defaultColor);
+                
+                redSlider.value = rgb.r;
+                greenSlider.value = rgb.g;
+                blueSlider.value = rgb.b;
+                alphaSlider.value = 100;
+                
+                redValue.textContent = rgb.r;
+                greenValue.textContent = rgb.g;
+                blueValue.textContent = rgb.b;
+                alphaValue.textContent = '100%';
+                
+                colorPicker.value = defaultColor;
+                colorInput.value = defaultColor;
+                
+                updateColor(defaultColor);
+            }
+            
+            // Update all elements with the new color
+            function updateColor(color) {
+                let rgb = colorToRgb(color);
+                
+                // Update preview
+                colorPreview.style.backgroundColor = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${rgb.a})`;
+                
+                // Update sliders if they don't have focus
+                if (document.activeElement !== redSlider) {
+                    redSlider.value = rgb.r;
+                    redValue.textContent = rgb.r;
+                }
+                if (document.activeElement !== greenSlider) {
+                    greenSlider.value = rgb.g;
+                    greenValue.textContent = rgb.g;
+                }
+                if (document.activeElement !== blueSlider) {
+                    blueSlider.value = rgb.b;
+                    blueValue.textContent = rgb.b;
+                }
+                if (document.activeElement !== alphaSlider) {
+                    alphaSlider.value = Math.round(rgb.a * 100);
+                    alphaValue.textContent = `${Math.round(rgb.a * 100)}%`;
+                }
+                
+                // Update color values
+                const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+                hexValue.textContent = hex;
+                rgbValue.textContent = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+                rgbaValue.textContent = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${rgb.a})`;
+                
+                const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+                hslValue.textContent = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+                hslaValue.textContent = `hsla(${hsl.h}, ${hsl.s}%, ${hsl.l}%, ${rgb.a})`;
+                
+                // Update color palette
+                updateColorPalette(rgb);
+                
+                // Update contrast preview
+                updateContrastPreview(rgb);
+            }
+            
+            // Update color palette
+            function updateColorPalette(rgb) {
+                colorPalette.innerHTML = '';
+                
+                const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+                
+                // Add original color
+                addPaletteColor(rgb.r, rgb.g, rgb.b);
+                
+                // Add lighter shades (increase lightness)
+                for (let i = 1; i <= 4; i++) {
+                    let lightness = hsl.l + (i * 10);
+                    if (lightness > 100) lightness = 100;
+                    
+                    const newRgb = hslToRgb(hsl.h, hsl.s, lightness);
+                    addPaletteColor(newRgb.r, newRgb.g, newRgb.b);
+                }
+                
+                // Add darker shades (decrease lightness)
+                for (let i = 1; i <= 4; i++) {
+                    let lightness = hsl.l - (i * 10);
+                    if (lightness < 0) lightness = 0;
+                    
+                    const newRgb = hslToRgb(hsl.h, hsl.s, lightness);
+                    addPaletteColor(newRgb.r, newRgb.g, newRgb.b);
+                }
+            }
+            
+            // Add a color to the palette
+            function addPaletteColor(r, g, b) {
+                const hex = rgbToHex(r, g, b);
+                
+                const colorEl = document.createElement('div');
+                colorEl.className = 'palette-color';
+                colorEl.style.backgroundColor = hex;
+                colorEl.setAttribute('data-color', hex);
+                colorEl.title = hex;
+                
+                colorEl.addEventListener('click', function() {
+                    colorPicker.value = hex;
+                    colorInput.value = hex;
+                    updateColor(hex);
+                });
+                
+                colorPalette.appendChild(colorEl);
+            }
+            
+            // Update contrast preview
+            function updateContrastPreview(rgb) {
+                const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+                
+                // Update preview backgrounds
+                contrastPreview.style.backgroundColor = hex;
+                colorOnWhite.style.color = hex;
+                colorOnBlack.style.color = hex;
+                
+                // Calculate optimal text color (black or white) based on luminance
+                const luminance = calculateLuminance(rgb.r, rgb.g, rgb.b);
+                textOnColor.style.color = luminance > 0.5 ? '#000000' : '#ffffff';
+                
+                // Calculate contrast ratios
+                const whiteContrastRatio = calculateContrastRatio([rgb.r, rgb.g, rgb.b], [255, 255, 255]);
+                const blackContrastRatio = calculateContrastRatio([rgb.r, rgb.g, rgb.b], [0, 0, 0]);
+                
+                whiteContrast.textContent = `${whiteContrastRatio.toFixed(2)}:1`;
+                blackContrast.textContent = `${blackContrastRatio.toFixed(2)}:1`;
+                
+                // Add WCAG compliance indicators
+                whiteContrast.className = whiteContrastRatio >= 4.5 ? 'text-success' : 'text-danger';
+                blackContrast.className = blackContrastRatio >= 4.5 ? 'text-success' : 'text-danger';
+            }
+            
+            // Convert a color string to RGB object
+            function colorToRgb(color) {
+                // Create a temporary element to use the browser's color parsing
+                const temp = document.createElement('div');
+                temp.style.color = color;
+                document.body.appendChild(temp);
+                const computedColor = getComputedStyle(temp).color;
+                document.body.removeChild(temp);
+                
+                // Parse the computed color
+                return parseColorToRgb(computedColor);
+            }
+            
+            // Parse a color string to RGB object
+            function parseColorToRgb(color) {
+                // Handle hex colors
+                if (color.startsWith('#')) {
+                    const hex = color.substring(1);
+                    const r = parseInt(hex.substring(0, 2), 16);
+                    const g = parseInt(hex.substring(2, 4), 16);
+                    const b = parseInt(hex.substring(4, 6), 16);
+                    return { r, g, b, a: 1 };
+                }
+                
+                // Handle rgb/rgba colors
+                let match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*(\d*\.?\d+))?\)/);
+                if (match) {
+                    return {
+                        r: parseInt(match[1]),
+                        g: parseInt(match[2]),
+                        b: parseInt(match[3]),
+                        a: match[4] ? parseFloat(match[4]) : 1
+                    };
+                }
+                
+                // Handle hsl/hsla colors
+                match = color.match(/hsla?\((\d+),\s*(\d+)%,\s*(\d+)%(?:,\s*(\d*\.?\d+))?\)/);
+                if (match) {
+                    const h = parseInt(match[1]);
+                    const s = parseInt(match[2]);
+                    const l = parseInt(match[3]);
+                    const a = match[4] ? parseFloat(match[4]) : 1;
+                    
+                    const rgb = hslToRgb(h, s, l);
+                    return { ...rgb, a };
+                }
+                
+                // Default to black if parsing fails
+                console.warn(`Could not parse color: ${color}`);
+                return { r: 0, g: 0, b: 0, a: 1 };
+            }
+            
+            // Convert RGB to hex
+            function rgbToHex(r, g, b) {
+                return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase()}`;
+            }
+            
+            // Convert RGB to HSL
+            function rgbToHsl(r, g, b) {
+                r /= 255;
+                g /= 255;
+                b /= 255;
+                
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                let h, s, l = (max + min) / 2;
+                
+                if (max === min) {
+                    h = s = 0; // achromatic
+                } else {
+                    const d = max - min;
+                    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                    
+                    switch (max) {
+                        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                        case g: h = (b - r) / d + 2; break;
+                        case b: h = (r - g) / d + 4; break;
+                    }
+                    
+                    h /= 6;
+                }
+                
+                return {
+                    h: Math.round(h * 360),
+                    s: Math.round(s * 100),
+                    l: Math.round(l * 100)
+                };
+            }
+            
+            // Convert HSL to RGB
+            function hslToRgb(h, s, l) {
+                h /= 360;
+                s /= 100;
+                l /= 100;
+                
+                let r, g, b;
+                
+                if (s === 0) {
+                    r = g = b = l; // achromatic
+                } else {
+                    const hue2rgb = (p, q, t) => {
+                        if (t < 0) t += 1;
+                        if (t > 1) t -= 1;
+                        if (t < 1/6) return p + (q - p) * 6 * t;
+                        if (t < 1/2) return q;
+                        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                        return p;
+                    };
+                    
+                    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                    const p = 2 * l - q;
+                    
+                    r = hue2rgb(p, q, h + 1/3);
+                    g = hue2rgb(p, q, h);
+                    b = hue2rgb(p, q, h - 1/3);
+                }
+                
+                return {
+                    r: Math.round(r * 255),
+                    g: Math.round(g * 255),
+                    b: Math.round(b * 255)
+                };
+            }
+            
+            // Calculate relative luminance for WCAG contrast
+            function calculateLuminance(r, g, b) {
+                const a = [r, g, b].map(v => {
+                    v /= 255;
+                    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+                });
+                return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
+            }
+            
+            // Calculate contrast ratio
+            function calculateContrastRatio(rgb1, rgb2) {
+                const l1 = calculateLuminance(rgb1[0], rgb1[1], rgb1[2]);
+                const l2 = calculateLuminance(rgb2[0], rgb2[1], rgb2[2]);
+                
+                return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            }
+        });
+        
+        // Copy to clipboard
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const textToCopy = element.textContent;
+            
+            const textarea = document.createElement('textarea');
+            textarea.value = textToCopy;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            
+            // Show tooltip
+            const tooltip = document.getElementById(elementId + 'Tooltip');
+            tooltip.textContent = 'Copied!';
+            tooltip.style.visibility = 'visible';
+            tooltip.style.opacity = '1';
+            
+            setTimeout(() => {
+                tooltip.style.visibility = 'hidden';
+                tooltip.style.opacity = '0';
+                tooltip.textContent = 'Copy';
+            }, 1500);
+        }
+    </script>
+</body>
+</html> 

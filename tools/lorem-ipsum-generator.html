@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lorem Ipsum Generator - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">Lorem Ipsum Generator</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="type" class="form-label">Content Type</label>
+                                    <select class="form-select" id="type">
+                                        <option value="paragraphs" selected>Paragraphs</option>
+                                        <option value="sentences">Sentences</option>
+                                        <option value="words">Words</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="amount" class="form-label">Amount</label>
+                                    <input type="number" class="form-control" id="amount" min="1" max="50" value="3">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="startWithLorem" checked>
+                                    <label class="form-check-label" for="startWithLorem">
+                                        Start with "Lorem ipsum dolor sit amet"
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="htmlFormat">
+                                    <label class="form-check-label" for="htmlFormat">
+                                        HTML Format (paragraphs with &lt;p&gt; tags)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <button id="generateBtn" class="btn btn-primary w-100">
+                                    <i class="fas fa-sync-alt"></i> Generate Lorem Ipsum
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="result" class="mb-4">
+                            <label for="loremText" class="form-label">Generated Text</label>
+                            <div class="position-relative">
+                                <textarea class="form-control" id="loremText" rows="10" readonly></textarea>
+                                <button id="copyBtn" class="btn btn-sm btn-success position-absolute top-0 end-0 m-2">
+                                    <i class="fas fa-copy"></i> Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>Generate Lorem Ipsum placeholder text for your designs, mockups, or content layouts. Lorem Ipsum has been the industry's standard dummy text since the 1500s.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>Generate paragraphs, sentences, or words of Lorem Ipsum text</li>
+                            <li>Customize the amount of content generated (up to 50 units)</li>
+                            <li>Option to start with the classic "Lorem ipsum dolor sit amet" beginning</li>
+                            <li>HTML format option for easy use in web projects</li>
+                            <li>One-click copy to clipboard</li>
+                            <li>Fast generation with no server requests</li>
+                            <li>Mobile-friendly interface</li>
+                            <li>Free to use</li>
+                        </ul>
+                        <h5>What is Lorem Ipsum?</h5>
+                        <p>Lorem Ipsum is dummy text used in the design, printing, and typesetting industry. It has been the standard dummy text since the 1500s when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries but also the leap into electronic typesetting.</p>
+                        <h5>Why Use Lorem Ipsum?</h5>
+                        <ul>
+                            <li>It has a more-or-less normal distribution of letters, making it look like readable English</li>
+                            <li>It doesn't distract with actual content during design reviews</li>
+                            <li>It helps focus on layout, typography, and visual design</li>
+                            <li>It's the industry standard for placeholder text</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="text-case-converter.html"><i class="fas fa-font"></i> Text Case Converter</a></li>
+                            <li><a href="word-counter.html"><i class="fas fa-font"></i> Word Counter</a></li>
+                            <li><a href="html-to-markdown.html"><i class="fas fa-code"></i> HTML to Markdown Converter</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements
+            const typeSelect = document.getElementById('type');
+            const amountInput = document.getElementById('amount');
+            const startWithLoremCheckbox = document.getElementById('startWithLorem');
+            const htmlFormatCheckbox = document.getElementById('htmlFormat');
+            const generateBtn = document.getElementById('generateBtn');
+            const loremTextArea = document.getElementById('loremText');
+            const copyBtn = document.getElementById('copyBtn');
+
+            // Lorem Ipsum dictionary
+            const loremIpsum = {
+                standard: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+                words: [
+                    "lorem", "ipsum", "dolor", "sit", "amet", "consectetur", "adipiscing", "elit", "sed", "do",
+                    "eiusmod", "tempor", "incididunt", "ut", "labore", "et", "dolore", "magna", "aliqua", "enim",
+                    "ad", "minim", "veniam", "quis", "nostrud", "exercitation", "ullamco", "laboris", "nisi", "aliquip",
+                    "ex", "ea", "commodo", "consequat", "duis", "aute", "irure", "dolor", "in", "reprehenderit",
+                    "voluptate", "velit", "esse", "cillum", "dolore", "eu", "fugiat", "nulla", "pariatur", "excepteur",
+                    "sint", "occaecat", "cupidatat", "non", "proident", "sunt", "in", "culpa", "qui", "officia",
+                    "deserunt", "mollit", "anim", "id", "est", "laborum", "perspiciatis", "unde", "omnis", "iste",
+                    "natus", "error", "accusantium", "doloremque", "laudantium", "totam", "rem", "aperiam", "eaque",
+                    "ipsa", "quae", "ab", "illo", "inventore", "veritatis", "quasi", "architecto", "beatae", "vitae",
+                    "dicta", "explicabo", "nemo", "ipsam", "voluptatem", "quia", "voluptas", "aspernatur", "aut", "odit",
+                    "fugit", "consequuntur", "magni", "dolores", "eos", "ratione", "sequi", "nesciunt", "neque", "porro",
+                    "quisquam", "qui", "dolorem", "consectetur", "adipisci", "velit", "sed", "non", "numquam", "eius",
+                    "modi", "tempora", "incidunt", "ut", "labore", "dolore", "magnam", "aliquam", "quaerat", "voluptatem"
+                ]
+            };
+
+            // Generate random word
+            function getRandomWord() {
+                return loremIpsum.words[Math.floor(Math.random() * loremIpsum.words.length)];
+            }
+
+            // Generate random sentence
+            function getRandomSentence(minWords = 5, maxWords = 15) {
+                const numWords = Math.floor(Math.random() * (maxWords - minWords + 1)) + minWords;
+                let sentence = '';
+                
+                for (let i = 0; i < numWords; i++) {
+                    sentence += getRandomWord();
+                    if (i < numWords - 1) {
+                        sentence += ' ';
+                    }
+                }
+                
+                // Capitalize first letter and add period
+                return sentence.charAt(0).toUpperCase() + sentence.slice(1) + '.';
+            }
+
+            // Generate random paragraph
+            function getRandomParagraph(minSentences = 3, maxSentences = 7) {
+                const numSentences = Math.floor(Math.random() * (maxSentences - minSentences + 1)) + minSentences;
+                let paragraph = '';
+                
+                for (let i = 0; i < numSentences; i++) {
+                    paragraph += getRandomSentence();
+                    if (i < numSentences - 1) {
+                        paragraph += ' ';
+                    }
+                }
+                
+                return paragraph;
+            }
+
+            // Generate lorem ipsum text
+            function generateLoremIpsum() {
+                const type = typeSelect.value;
+                const amount = parseInt(amountInput.value);
+                const startWithLorem = startWithLoremCheckbox.checked;
+                const htmlFormat = htmlFormatCheckbox.checked;
+                
+                if (isNaN(amount) || amount < 1) {
+                    return 'Please enter a valid number greater than 0.';
+                }
+                
+                if (amount > 50) {
+                    return 'Maximum amount is 50.';
+                }
+                
+                let result = '';
+                
+                switch (type) {
+                    case 'words':
+                        let words = [];
+                        
+                        if (startWithLorem && amount >= 5) {
+                            words = loremIpsum.standard.split(' ').slice(0, 5);
+                            
+                            for (let i = 5; i < amount; i++) {
+                                words.push(getRandomWord());
+                            }
+                        } else {
+                            for (let i = 0; i < amount; i++) {
+                                words.push(getRandomWord());
+                            }
+                            
+                            if (startWithLorem) {
+                                words[0] = 'Lorem';
+                            }
+                        }
+                        
+                        result = words.join(' ');
+                        break;
+                        
+                    case 'sentences':
+                        for (let i = 0; i < amount; i++) {
+                            if (i === 0 && startWithLorem) {
+                                result += loremIpsum.standard.split('.')[0] + '.';
+                            } else {
+                                result += getRandomSentence();
+                            }
+                            
+                            if (i < amount - 1) {
+                                result += ' ';
+                            }
+                        }
+                        break;
+                        
+                    case 'paragraphs':
+                    default:
+                        for (let i = 0; i < amount; i++) {
+                            if (i === 0 && startWithLorem) {
+                                result += loremIpsum.standard;
+                            } else {
+                                result += getRandomParagraph();
+                            }
+                            
+                            if (htmlFormat) {
+                                result = '<p>' + result + '</p>';
+                            }
+                            
+                            if (i < amount - 1) {
+                                result += htmlFormat ? '\n\n' : '\n\n';
+                            }
+                        }
+                        break;
+                }
+                
+                return result;
+            }
+
+            // Generate lorem ipsum on button click
+            generateBtn.addEventListener('click', function() {
+                loremTextArea.value = generateLoremIpsum();
+            });
+
+            // Copy to clipboard
+            copyBtn.addEventListener('click', function() {
+                loremTextArea.select();
+                document.execCommand('copy');
+                
+                // Show copied notification
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                }, 2000);
+            });
+
+            // Initial generation
+            loremTextArea.value = generateLoremIpsum();
+        });
+    </script>
+</body>
+</html> 

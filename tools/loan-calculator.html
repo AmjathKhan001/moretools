@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Calculator - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Chart.js for graph visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">Loan Calculator</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <form id="loanForm">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="loanAmount" class="form-label">Loan Amount</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" id="loanAmount" placeholder="Enter loan amount" value="10000" min="1" step="100" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="interestRate" class="form-label">Annual Interest Rate (%)</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="interestRate" placeholder="Enter interest rate" value="5" min="0.1" max="30" step="0.1" required>
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label for="loanTerm" class="form-label">Loan Term</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="loanTerm" placeholder="Enter loan term" value="5" min="1" max="40" required>
+                                        <select class="form-select" id="termUnit" style="max-width: 110px;">
+                                            <option value="years" selected>Years</option>
+                                            <option value="months">Months</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="paymentFrequency" class="form-label">Payment Frequency</label>
+                                    <select class="form-select" id="paymentFrequency">
+                                        <option value="12" selected>Monthly</option>
+                                        <option value="26">Bi-weekly</option>
+                                        <option value="52">Weekly</option>
+                                        <option value="24">Semi-monthly</option>
+                                        <option value="4">Quarterly</option>
+                                        <option value="1">Annually</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label for="startDate" class="form-label">Start Date</label>
+                                    <input type="date" class="form-control" id="startDate">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="extraPayment" class="form-label">Extra Monthly Payment (Optional)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" id="extraPayment" placeholder="Extra payment" value="0" min="0" step="10">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="button" id="calculateBtn" class="btn btn-primary w-100">
+                                <i class="fas fa-calculator"></i> Calculate Loan
+                            </button>
+                        </form>
+
+                        <div id="results" class="d-none mt-4">
+                            <h4 class="mb-3">Loan Summary</h4>
+                            <div class="row mb-4">
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h5 class="card-title">Monthly Payment</h5>
+                                            <p id="monthlyPayment" class="fs-4 fw-bold text-primary mb-0">$0</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h5 class="card-title">Total Payment</h5>
+                                            <p id="totalPayment" class="fs-4 fw-bold text-primary mb-0">$0</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h5 class="card-title">Total Interest</h5>
+                                            <p id="totalInterest" class="fs-4 fw-bold text-primary mb-0">$0</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <h5>Payment Breakdown</h5>
+                                    <canvas id="paymentChart" width="400" height="200"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between mb-3">
+                                <h5>Amortization Schedule</h5>
+                                <button id="downloadBtn" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-download"></i> Download CSV
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Payment #</th>
+                                            <th>Payment Date</th>
+                                            <th>Payment Amount</th>
+                                            <th>Principal</th>
+                                            <th>Interest</th>
+                                            <th>Remaining Balance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="amortizationTable">
+                                        <!-- Amortization data will be added here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>The Loan Calculator helps you estimate monthly payments, total interest costs, and visualize the amortization schedule for various types of loans including mortgages, car loans, personal loans, and student loans.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li><strong>Detailed payment breakdown:</strong> See exactly how your payments are split between principal and interest</li>
+                            <li><strong>Flexible loan settings:</strong> Calculate payments for any loan amount, interest rate, and term</li>
+                            <li><strong>Multiple payment frequencies:</strong> Support for monthly, bi-weekly, weekly, semi-monthly, quarterly, and annual payments</li>
+                            <li><strong>Visual representations:</strong> Charts to visualize payment breakdown</li>
+                            <li><strong>Amortization schedule:</strong> Complete payment schedule showing principal, interest, and remaining balance for each payment</li>
+                            <li><strong>Extra payment calculations:</strong> See how adding extra payments affects your loan term and total interest</li>
+                            <li><strong>Export functionality:</strong> Download amortization schedule as CSV for further analysis</li>
+                            <li><strong>Client-side processing:</strong> All calculations happen in your browser, keeping your financial data private</li>
+                            <li><strong>Mobile-friendly interface:</strong> Use on any device</li>
+                        </ul>
+                        <h5>How to Use</h5>
+                        <ol>
+                            <li>Enter your loan amount, interest rate, and loan term</li>
+                            <li>Select your preferred payment frequency</li>
+                            <li>Optionally, enter a start date and any extra monthly payment amount</li>
+                            <li>Click "Calculate Loan" to view your results</li>
+                            <li>Review the monthly payment, total payment, and total interest</li>
+                            <li>Examine the payment breakdown chart and amortization schedule</li>
+                            <li>Download the amortization schedule as a CSV file if needed</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="percentage-calculator.html"><i class="fas fa-percent"></i> Percentage Calculator</a></li>
+                            <li><a href="bmi-calculator.html"><i class="fas fa-weight"></i> BMI Calculator</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default start date to current date
+            const today = new Date();
+            document.getElementById('startDate').valueAsDate = today;
+            
+            // Get DOM elements
+            const calculateBtn = document.getElementById('calculateBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const resultsSection = document.getElementById('results');
+            
+            // Chart.js instance
+            let paymentChart = null;
+            
+            // Global variables to store calculation results
+            let amortizationData = [];
+            
+            // Calculate loan when button is clicked
+            calculateBtn.addEventListener('click', calculateLoan);
+            
+            // Download amortization schedule as CSV
+            downloadBtn.addEventListener('click', downloadAmortizationSchedule);
+            
+            // Calculate loan function
+            function calculateLoan() {
+                // Get input values
+                const loanAmount = parseFloat(document.getElementById('loanAmount').value);
+                const annualInterestRate = parseFloat(document.getElementById('interestRate').value) / 100;
+                const loanTerm = parseInt(document.getElementById('loanTerm').value);
+                const termUnit = document.getElementById('termUnit').value;
+                const paymentFrequency = parseInt(document.getElementById('paymentFrequency').value);
+                const extraPayment = parseFloat(document.getElementById('extraPayment').value) || 0;
+                const startDate = new Date(document.getElementById('startDate').value);
+                
+                // Validate inputs
+                if (isNaN(loanAmount) || isNaN(annualInterestRate) || isNaN(loanTerm)) {
+                    alert('Please enter valid values for loan amount, interest rate, and loan term.');
+                    return;
+                }
+                
+                // Convert loan term to months based on selected unit
+                const loanTermMonths = termUnit === 'years' ? loanTerm * 12 : loanTerm;
+                
+                // Calculate periodic interest rate
+                const periodicInterestRate = annualInterestRate / paymentFrequency;
+                
+                // Calculate total number of payments
+                const numberOfPayments = Math.ceil(loanTermMonths * paymentFrequency / 12);
+                
+                // Calculate payment amount using the formula:
+                // P = L[c(1 + c)^n]/[(1 + c)^n - 1]
+                // where P = payment, L = loan amount, c = periodic interest rate, n = number of payments
+                let paymentAmount;
+                if (periodicInterestRate === 0) {
+                    // If interest rate is 0, payment is simply loan amount divided by number of payments
+                    paymentAmount = loanAmount / numberOfPayments;
+                } else {
+                    paymentAmount = loanAmount * (periodicInterestRate * Math.pow(1 + periodicInterestRate, numberOfPayments)) / (Math.pow(1 + periodicInterestRate, numberOfPayments) - 1);
+                }
+                
+                // Generate amortization schedule
+                amortizationData = generateAmortizationSchedule(
+                    loanAmount,
+                    periodicInterestRate,
+                    paymentAmount,
+                    extraPayment,
+                    numberOfPayments,
+                    startDate,
+                    paymentFrequency
+                );
+                
+                // Display results
+                displayResults(paymentAmount, amortizationData);
+                
+                // Show results section
+                resultsSection.classList.remove('d-none');
+            }
+            
+            // Generate amortization schedule
+            function generateAmortizationSchedule(loanAmount, periodicInterestRate, paymentAmount, extraPayment, numberOfPayments, startDate, paymentFrequency) {
+                const schedule = [];
+                let remainingBalance = loanAmount;
+                let totalInterest = 0;
+                let paymentNumber = 1;
+                let currentDate = new Date(startDate);
+                
+                // Determine payment interval based on frequency
+                const paymentIntervals = {
+                    1: { months: 12 }, // Annual
+                    4: { months: 3 }, // Quarterly
+                    12: { months: 1 }, // Monthly
+                    24: { months: 0, days: 15 }, // Semi-monthly
+                    26: { months: 0, days: 14 }, // Bi-weekly
+                    52: { months: 0, days: 7 } // Weekly
+                };
+                
+                const interval = paymentIntervals[paymentFrequency];
+                
+                while (remainingBalance > 0 && paymentNumber <= numberOfPayments) {
+                    // Calculate interest for this period
+                    const interestPayment = remainingBalance * periodicInterestRate;
+                    
+                    // Calculate total payment including extra payment
+                    const totalPayment = Math.min(paymentAmount + extraPayment, remainingBalance + interestPayment);
+                    
+                    // Calculate principal for this period
+                    const principalPayment = totalPayment - interestPayment;
+                    
+                    // Update remaining balance
+                    remainingBalance = Math.max(0, remainingBalance - principalPayment);
+                    
+                    // Update total interest
+                    totalInterest += interestPayment;
+                    
+                    // Format date
+                    const paymentDate = new Date(currentDate);
+                    
+                    // Add payment to schedule
+                    schedule.push({
+                        paymentNumber,
+                        paymentDate,
+                        paymentAmount: totalPayment,
+                        principal: principalPayment,
+                        interest: interestPayment,
+                        balance: remainingBalance
+                    });
+                    
+                    // Increment payment number
+                    paymentNumber++;
+                    
+                    // Move to next payment date
+                    if (interval.months) {
+                        currentDate.setMonth(currentDate.getMonth() + interval.months);
+                    }
+                    if (interval.days) {
+                        currentDate.setDate(currentDate.getDate() + interval.days);
+                    }
+                    
+                    // If balance is very close to zero (due to rounding), set to zero
+                    if (remainingBalance < 0.01) {
+                        remainingBalance = 0;
+                    }
+                }
+                
+                return schedule;
+            }
+            
+            // Display loan calculation results
+            function displayResults(paymentAmount, amortizationData) {
+                // Calculate total interest and total payment
+                const totalInterest = amortizationData.reduce((sum, payment) => sum + payment.interest, 0);
+                const totalPayment = loanAmount.value * 1 + totalInterest;
+                
+                // Display monthly payment, total payment, and total interest
+                document.getElementById('monthlyPayment').textContent = formatCurrency(paymentAmount);
+                document.getElementById('totalPayment').textContent = formatCurrency(totalPayment);
+                document.getElementById('totalInterest').textContent = formatCurrency(totalInterest);
+                
+                // Generate payment breakdown chart
+                generatePaymentChart(parseFloat(loanAmount.value), totalInterest);
+                
+                // Generate amortization table
+                generateAmortizationTable(amortizationData);
+            }
+            
+            // Generate payment breakdown chart
+            function generatePaymentChart(principal, interest) {
+                // Get chart canvas
+                const ctx = document.getElementById('paymentChart').getContext('2d');
+                
+                // Destroy existing chart if it exists
+                if (paymentChart) {
+                    paymentChart.destroy();
+                }
+                
+                // Create new chart
+                paymentChart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Principal', 'Interest'],
+                        datasets: [{
+                            data: [principal, interest],
+                            backgroundColor: ['#4e73df', '#e74a3b'],
+                            hoverBackgroundColor: ['#2e59d9', '#ca3b2b'],
+                            hoverBorderColor: 'rgba(234, 236, 244, 1)',
+                        }],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.raw;
+                                        const percentage = Math.round((value / (principal + interest)) * 100);
+                                        return `${label}: ${formatCurrency(value)} (${percentage}%)`;
+                                    }
+                                }
+                            },
+                            legend: {
+                                position: 'bottom',
+                            }
+                        },
+                    },
+                });
+            }
+            
+            // Generate amortization table
+            function generateAmortizationTable(data) {
+                const tableBody = document.getElementById('amortizationTable');
+                tableBody.innerHTML = '';
+                
+                // Create table rows
+                data.forEach(payment => {
+                    const row = document.createElement('tr');
+                    
+                    // Format payment date
+                    const formattedDate = payment.paymentDate.toLocaleDateString();
+                    
+                    row.innerHTML = `
+                        <td>${payment.paymentNumber}</td>
+                        <td>${formattedDate}</td>
+                        <td>${formatCurrency(payment.paymentAmount)}</td>
+                        <td>${formatCurrency(payment.principal)}</td>
+                        <td>${formatCurrency(payment.interest)}</td>
+                        <td>${formatCurrency(payment.balance)}</td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            // Format number as currency
+            function formatCurrency(value) {
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD',
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(value);
+            }
+            
+            // Download amortization schedule as CSV
+            function downloadAmortizationSchedule() {
+                // Create CSV content
+                let csvContent = 'Payment #,Payment Date,Payment Amount,Principal,Interest,Remaining Balance\n';
+                
+                // Add each payment to CSV
+                amortizationData.forEach(payment => {
+                    const formattedDate = payment.paymentDate.toLocaleDateString();
+                    csvContent += `${payment.paymentNumber},${formattedDate},${payment.paymentAmount.toFixed(2)},${payment.principal.toFixed(2)},${payment.interest.toFixed(2)},${payment.balance.toFixed(2)}\n`;
+                });
+                
+                // Create download link
+                const encodedUri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent);
+                const link = document.createElement('a');
+                link.setAttribute('href', encodedUri);
+                link.setAttribute('download', 'amortization_schedule.csv');
+                document.body.appendChild(link);
+                
+                // Trigger download
+                link.click();
+                document.body.removeChild(link);
+            }
+        });
+    </script>
+</body>
+</html> 

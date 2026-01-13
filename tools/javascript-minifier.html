@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Minifier - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- CodeMirror CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css">
+    <style>
+        .CodeMirror {
+            height: 350px;
+            border: 1px solid #ced4da;
+            border-radius: 0.25rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+        }
+        .stats-badge {
+            font-size: 0.8rem;
+            margin-right: 10px;
+        }
+        .options-section {
+            background-color: #f8f9fc;
+            border-radius: 0.25rem;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .toggle-options {
+            cursor: pointer;
+        }
+        .savings-positive {
+            color: #28a745;
+        }
+        .savings-negative {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">JavaScript Minifier & Beautifier</h1>
+                
+                <!-- Mode Selection -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="btn-group w-100 mb-3" role="group" aria-label="Mode Selection">
+                            <input type="radio" class="btn-check" name="processMode" id="minifyMode" value="minify" checked>
+                            <label class="btn btn-outline-primary" for="minifyMode">
+                                <i class="fas fa-compress-alt"></i> Minify
+                            </label>
+                            <input type="radio" class="btn-check" name="processMode" id="beautifyMode" value="beautify">
+                            <label class="btn btn-outline-primary" for="beautifyMode">
+                                <i class="fas fa-expand-alt"></i> Beautify
+                            </label>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="jsInput" class="form-label">JavaScript Code:</label>
+                            <div id="jsInput"></div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <button type="button" id="loadSampleBtn" class="btn btn-sm btn-outline-secondary me-2">
+                                    <i class="fas fa-file-code"></i> Load Sample
+                                </button>
+                                <button type="button" id="uploadBtn" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-upload"></i> Upload File
+                                </button>
+                                <input type="file" id="fileInput" accept=".js,text/javascript" hidden>
+                            </div>
+                            <div>
+                                <button type="button" id="clearBtn" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash-alt"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="toggle-options mb-3">
+                            <a data-bs-toggle="collapse" href="#optionsCollapse" role="button" aria-expanded="false" aria-controls="optionsCollapse">
+                                <i class="fas fa-cog"></i> Advanced Options <i class="fas fa-chevron-down"></i>
+                            </a>
+                        </div>
+                        
+                        <div class="collapse" id="optionsCollapse">
+                            <div class="options-section">
+                                <!-- Minify Options -->
+                                <div id="minifyOptions">
+                                    <h6>Minification Options</h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="removeComments" checked>
+                                                <label class="form-check-label" for="removeComments">
+                                                    Remove comments
+                                                </label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="removeWhitespace" checked>
+                                                <label class="form-check-label" for="removeWhitespace">
+                                                    Remove whitespace
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="mangleVariables">
+                                                <label class="form-check-label" for="mangleVariables">
+                                                    Mangle variable names (basic)
+                                                </label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="compressCode" checked>
+                                                <label class="form-check-label" for="compressCode">
+                                                    Compress code
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Beautify Options -->
+                                <div id="beautifyOptions" style="display: none;">
+                                    <h6>Beautification Options</h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-2">
+                                                <label for="indentSize" class="form-label">Indent Size:</label>
+                                                <select class="form-select form-select-sm" id="indentSize">
+                                                    <option value="2">2 spaces</option>
+                                                    <option value="4" selected>4 spaces</option>
+                                                    <option value="8">8 spaces</option>
+                                                    <option value="tab">Tab</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="bracesOnNewLine">
+                                                <label class="form-check-label" for="bracesOnNewLine">
+                                                    Braces on new line
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="preserveComments" checked>
+                                                <label class="form-check-label" for="preserveComments">
+                                                    Preserve comments
+                                                </label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="preserveLineBreaks" checked>
+                                                <label class="form-check-label" for="preserveLineBreaks">
+                                                    Preserve line breaks
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="button" id="processBtn" class="btn btn-primary w-100">
+                            <i class="fas fa-compress-alt"></i> <span id="processButtonText">Minify JavaScript</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Output Section -->
+                <div id="outputSection" class="card mb-4 d-none">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Output</h5>
+                        <div>
+                            <button type="button" id="downloadBtn" class="btn btn-sm btn-outline-success me-2">
+                                <i class="fas fa-download"></i> Download
+                            </button>
+                            <button type="button" id="copyBtn" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="stats-badge" id="originalSize">Original: 0 bytes</span>
+                                    <span class="stats-badge" id="processedSize">Processed: 0 bytes</span>
+                                </div>
+                                <div>
+                                    <span class="stats-badge" id="savings">Savings: 0%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="jsOutput"></div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>The JavaScript Minifier & Beautifier helps you optimize your JavaScript code for production by removing unnecessary characters while preserving functionality, or make it more readable for development purposes.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li><strong>Dual functionality:</strong> Both minify to reduce file size and beautify to improve readability</li>
+                            <li><strong>Code editor:</strong> Syntax highlighting and line numbers for easier editing</li>
+                            <li><strong>Customizable options:</strong> Configure minification and beautification to match your preferences</li>
+                            <li><strong>File uploads:</strong> Process JavaScript files directly from your device</li>
+                            <li><strong>Performance statistics:</strong> See how much space you've saved with minification</li>
+                            <li><strong>One-click download:</strong> Save processed code to a file with a single click</li>
+                            <li><strong>Copy to clipboard:</strong> Copy the output directly to your clipboard</li>
+                            <li><strong>Client-side processing:</strong> All operations happen in your browser for privacy</li>
+                            <li><strong>Mobile-friendly interface:</strong> Use on any device</li>
+                        </ul>
+                        <h5>Use Cases</h5>
+                        <ul>
+                            <li>Reducing file size for faster website loading times</li>
+                            <li>Optimizing JavaScript for production environments</li>
+                            <li>Making minified third-party code more readable for debugging</li>
+                            <li>Cleaning up and standardizing code formatting across projects</li>
+                            <li>Preparing JavaScript files for inclusion in content delivery networks (CDNs)</li>
+                            <li>Learning about code optimization techniques</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="css-minifier.html"><i class="fas fa-compress-alt"></i> CSS Minifier</a></li>
+                            <li><a href="html-minifier.html"><i class="fas fa-compress-alt"></i> HTML Minifier</a></li>
+                            <li><a href="json-formatter.html"><i class="fas fa-code"></i> JSON Formatter</a></li>
+                            <li><a href="html-entity-encoder.html"><i class="fas fa-code"></i> HTML Entity Encoder/Decoder</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- CodeMirror JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
+    <!-- Terser for minification (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/terser/dist/bundle.min.js"></script>
+    <!-- js-beautify (CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.7/beautify.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize CodeMirror for input
+            const jsInputEditor = CodeMirror(document.getElementById('jsInput'), {
+                mode: "javascript",
+                theme: "dracula",
+                lineNumbers: true,
+                indentUnit: 4,
+                lineWrapping: true,
+                extraKeys: {"Ctrl-Space": "autocomplete"}
+            });
+            
+            // Initialize CodeMirror for output
+            const jsOutputEditor = CodeMirror(document.getElementById('jsOutput'), {
+                mode: "javascript",
+                theme: "dracula",
+                lineNumbers: true,
+                readOnly: true
+            });
+            
+            // Get DOM elements
+            const minifyMode = document.getElementById('minifyMode');
+            const beautifyMode = document.getElementById('beautifyMode');
+            const minifyOptions = document.getElementById('minifyOptions');
+            const beautifyOptions = document.getElementById('beautifyOptions');
+            const processBtn = document.getElementById('processBtn');
+            const processButtonText = document.getElementById('processButtonText');
+            const loadSampleBtn = document.getElementById('loadSampleBtn');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const fileInput = document.getElementById('fileInput');
+            const clearBtn = document.getElementById('clearBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const outputSection = document.getElementById('outputSection');
+            const originalSize = document.getElementById('originalSize');
+            const processedSize = document.getElementById('processedSize');
+            const savings = document.getElementById('savings');
+            
+            // Add event listeners
+            minifyMode.addEventListener('change', updateMode);
+            beautifyMode.addEventListener('change', updateMode);
+            processBtn.addEventListener('click', processCode);
+            loadSampleBtn.addEventListener('click', loadSample);
+            uploadBtn.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileUpload);
+            clearBtn.addEventListener('click', clearCode);
+            downloadBtn.addEventListener('click', downloadCode);
+            copyBtn.addEventListener('click', copyCode);
+            
+            // Function to update mode (minify or beautify)
+            function updateMode() {
+                if (minifyMode.checked) {
+                    minifyOptions.style.display = 'block';
+                    beautifyOptions.style.display = 'none';
+                    processButtonText.innerHTML = 'Minify JavaScript';
+                    processBtn.querySelector('i').className = 'fas fa-compress-alt';
+                } else {
+                    minifyOptions.style.display = 'none';
+                    beautifyOptions.style.display = 'block';
+                    processButtonText.innerHTML = 'Beautify JavaScript';
+                    processBtn.querySelector('i').className = 'fas fa-expand-alt';
+                }
+            }
+            
+            // Function to process code (minify or beautify)
+            async function processCode() {
+                const code = jsInputEditor.getValue();
+                
+                if (!code.trim()) {
+                    alert('Please enter JavaScript code to process.');
+                    return;
+                }
+                
+                const originalSizeBytes = new Blob([code]).size;
+                
+                try {
+                    let processedCode;
+                    
+                    if (minifyMode.checked) {
+                        // Minification options
+                        const options = {
+                            compress: document.getElementById('compressCode').checked,
+                            mangle: document.getElementById('mangleVariables').checked,
+                            format: {
+                                comments: !document.getElementById('removeComments').checked,
+                                beautify: !document.getElementById('removeWhitespace').checked
+                            }
+                        };
+                        
+                        // Minify using Terser
+                        const result = await Terser.minify(code, options);
+                        processedCode = result.code;
+                    } else {
+                        // Beautification options
+                        const options = {
+                            indent_size: document.getElementById('indentSize').value === 'tab' ? 1 : parseInt(document.getElementById('indentSize').value),
+                            indent_with_tabs: document.getElementById('indentSize').value === 'tab',
+                            preserve_newlines: document.getElementById('preserveLineBreaks').checked,
+                            brace_style: document.getElementById('bracesOnNewLine').checked ? 'expand' : 'collapse',
+                            keep_array_indentation: true,
+                            space_before_conditional: true,
+                            unescape_strings: true,
+                            jslint_happy: false
+                        };
+                        
+                        // Beautify using js-beautify
+                        processedCode = js_beautify(code, options);
+                        
+                        // Handle comment preservation
+                        if (!document.getElementById('preserveComments').checked) {
+                            // Simple comment removal (note: this is not perfect but works for basic cases)
+                            processedCode = processedCode.replace(/\/\*[\s\S]*?\*\/|([^\\:]|^)\/\/.*$/gm, '$1');
+                        }
+                    }
+                    
+                    // Update output
+                    jsOutputEditor.setValue(processedCode);
+                    
+                    // Calculate statistics
+                    const processedSizeBytes = new Blob([processedCode]).size;
+                    const savingsPercent = (1 - (processedSizeBytes / originalSizeBytes)) * 100;
+                    
+                    originalSize.textContent = `Original: ${formatBytes(originalSizeBytes)}`;
+                    processedSize.textContent = `Processed: ${formatBytes(processedSizeBytes)}`;
+                    
+                    if (savingsPercent >= 0) {
+                        savings.className = 'stats-badge savings-positive';
+                        savings.textContent = `Savings: ${savingsPercent.toFixed(2)}%`;
+                    } else {
+                        savings.className = 'stats-badge savings-negative';
+                        savings.textContent = `Increase: ${Math.abs(savingsPercent).toFixed(2)}%`;
+                    }
+                    
+                    // Show output section
+                    outputSection.classList.remove('d-none');
+                } catch (error) {
+                    console.error('Error processing code:', error);
+                    alert(`Error processing JavaScript: ${error.message}`);
+                }
+            }
+            
+            // Function to load sample code
+            function loadSample() {
+                const sampleCode = `// This is a sample JavaScript function
+function calculateFactorial(n) {
+    // Check if input is valid
+    if (n < 0) {
+        console.error("Factorial is not defined for negative numbers");
+        return undefined;
+    }
+    
+    // Base case
+    if (n === 0 || n === 1) {
+        return 1;
+    }
+    
+    // Calculate factorial recursively
+    return n * calculateFactorial(n - 1);
+}
+
+// Calculate some factorials
+const numbers = [1, 2, 3, 4, 5];
+console.log("Calculating factorials for:", numbers);
+
+const results = {};
+
+// Loop through the numbers and calculate factorial for each
+for (let i = 0; i < numbers.length; i++) {
+    const num = numbers[i];
+    results[num] = calculateFactorial(num);
+}
+
+// Output the results
+console.log("Results:", results);
+
+// Sample class with methods
+class MathOperations {
+    constructor(initialValue = 0) {
+        this.value = initialValue;
+    }
+    
+    add(x) {
+        this.value += x;
+        return this;
+    }
+    
+    subtract(x) {
+        this.value -= x;
+        return this;
+    }
+    
+    multiply(x) {
+        this.value *= x;
+        return this;
+    }
+    
+    divide(x) {
+        if (x === 0) {
+            throw new Error("Division by zero");
+        }
+        this.value /= x;
+        return this;
+    }
+    
+    getValue() {
+        return this.value;
+    }
+}
+
+// Create and use an instance of MathOperations
+const calc = new MathOperations(10);
+const finalValue = calc.add(5).multiply(2).subtract(8).divide(2).getValue();
+console.log("Final calculation result:", finalValue);`;
+                
+                jsInputEditor.setValue(sampleCode);
+            }
+            
+            // Function to handle file upload
+            function handleFileUpload(event) {
+                const file = event.target.files[0];
+                
+                if (file) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        jsInputEditor.setValue(e.target.result);
+                    };
+                    
+                    reader.onerror = function() {
+                        alert('Error reading file.');
+                    };
+                    
+                    reader.readAsText(file);
+                }
+                
+                // Reset file input
+                fileInput.value = '';
+            }
+            
+            // Function to clear code
+            function clearCode() {
+                jsInputEditor.setValue('');
+                jsOutputEditor.setValue('');
+                outputSection.classList.add('d-none');
+            }
+            
+            // Function to download code
+            function downloadCode() {
+                const processedCode = jsOutputEditor.getValue();
+                
+                if (!processedCode) {
+                    alert('No processed code to download.');
+                    return;
+                }
+                
+                const fileType = minifyMode.checked ? 'min.js' : 'beautified.js';
+                const fileName = `processed-${new Date().getTime()}.${fileType}`;
+                
+                const blob = new Blob([processedCode], { type: 'application/javascript' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                
+                // Cleanup
+                setTimeout(function() {
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                }, 0);
+            }
+            
+            // Function to copy code to clipboard
+            function copyCode() {
+                const processedCode = jsOutputEditor.getValue();
+                
+                if (!processedCode) {
+                    alert('No processed code to copy.');
+                    return;
+                }
+                
+                navigator.clipboard.writeText(processedCode).then(function() {
+                    // Show feedback
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                    setTimeout(function() {
+                        copyBtn.innerHTML = originalText;
+                    }, 1500);
+                }).catch(function(err) {
+                    console.error('Could not copy text: ', err);
+                    alert('Failed to copy to clipboard. Please try again.');
+                });
+            }
+            
+            // Helper function to format bytes
+            function formatBytes(bytes, decimals = 2) {
+                if (bytes === 0) return '0 Bytes';
+                
+                const k = 1024;
+                const dm = decimals < 0 ? 0 : decimals;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+                
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+            }
+        });
+    </script>
+</body>
+</html> 

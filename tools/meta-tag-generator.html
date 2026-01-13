@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meta Tag Generator - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">Meta Tag Generator</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <form id="metaTagForm">
+                            <div class="mb-4">
+                                <h5>Basic Meta Tags</h5>
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">Page Title</label>
+                                    <input type="text" class="form-control" id="title" placeholder="Enter page title">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Meta Description</label>
+                                    <textarea class="form-control" id="description" rows="3" placeholder="Enter meta description"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="keywords" class="form-label">Keywords (comma-separated)</label>
+                                    <input type="text" class="form-control" id="keywords" placeholder="Enter keywords">
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <h5>Open Graph Tags</h5>
+                                <div class="mb-3">
+                                    <label for="ogTitle" class="form-label">OG Title</label>
+                                    <input type="text" class="form-control" id="ogTitle" placeholder="Enter Open Graph title">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ogDescription" class="form-label">OG Description</label>
+                                    <textarea class="form-control" id="ogDescription" rows="3" placeholder="Enter Open Graph description"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ogImage" class="form-label">OG Image URL</label>
+                                    <input type="url" class="form-control" id="ogImage" placeholder="Enter image URL">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ogUrl" class="form-label">OG URL</label>
+                                    <input type="url" class="form-control" id="ogUrl" placeholder="Enter page URL">
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <h5>Twitter Card Tags</h5>
+                                <div class="mb-3">
+                                    <label for="twitterCard" class="form-label">Card Type</label>
+                                    <select class="form-select" id="twitterCard">
+                                        <option value="summary">Summary</option>
+                                        <option value="summary_large_image">Summary Large Image</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="twitterTitle" class="form-label">Twitter Title</label>
+                                    <input type="text" class="form-control" id="twitterTitle" placeholder="Enter Twitter title">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="twitterDescription" class="form-label">Twitter Description</label>
+                                    <textarea class="form-control" id="twitterDescription" rows="3" placeholder="Enter Twitter description"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="twitterImage" class="form-label">Twitter Image URL</label>
+                                    <input type="url" class="form-control" id="twitterImage" placeholder="Enter Twitter image URL">
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <h5>Additional Meta Tags</h5>
+                                <div class="mb-3">
+                                    <label for="author" class="form-label">Author</label>
+                                    <input type="text" class="form-control" id="author" placeholder="Enter author name">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="robots" class="form-label">Robots</label>
+                                    <select class="form-select" id="robots">
+                                        <option value="index, follow">Index, Follow</option>
+                                        <option value="noindex, nofollow">No Index, No Follow</option>
+                                        <option value="index, nofollow">Index, No Follow</option>
+                                        <option value="noindex, follow">No Index, Follow</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="viewport" class="form-label">Viewport</label>
+                                    <input type="text" class="form-control" id="viewport" value="width=device-width, initial-scale=1.0">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">Generate Meta Tags</button>
+                        </form>
+
+                        <div id="result" class="mt-4 d-none">
+                            <h5>Generated Meta Tags</h5>
+                            <div class="position-relative">
+                                <pre class="bg-light p-3 rounded"><code id="metaTagsOutput"></code></pre>
+                                <button class="btn btn-sm btn-success position-absolute top-0 end-0 m-2" id="copyButton">
+                                    <i class="fas fa-copy"></i> Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>Generate comprehensive meta tags for your website with this easy-to-use tool. Create SEO-friendly meta tags including Open Graph and Twitter Card tags for better social media sharing.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>Basic meta tags generation</li>
+                            <li>Open Graph tags for social media</li>
+                            <li>Twitter Card tags</li>
+                            <li>Customizable robots meta</li>
+                            <li>One-click copy to clipboard</li>
+                            <li>Free to use</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="keyword-density.html"><i class="fas fa-search"></i> Keyword Density Checker</a></li>
+                            <li><a href="sitemap-generator.html"><i class="fas fa-sitemap"></i> Sitemap Generator</a></li>
+                            <li><a href="robots-txt-generator.html"><i class="fas fa-robot"></i> Robots.txt Generator</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('metaTagForm');
+            const result = document.getElementById('result');
+            const metaTagsOutput = document.getElementById('metaTagsOutput');
+            const copyButton = document.getElementById('copyButton');
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                generateMetaTags();
+            });
+
+            copyButton.addEventListener('click', function() {
+                navigator.clipboard.writeText(metaTagsOutput.textContent)
+                    .then(() => {
+                        const originalText = copyButton.innerHTML;
+                        copyButton.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        setTimeout(() => {
+                            copyButton.innerHTML = originalText;
+                        }, 2000);
+                    });
+            });
+
+            function generateMetaTags() {
+                let metaTags = '';
+
+                // Basic Meta Tags
+                if (document.getElementById('title').value) {
+                    metaTags += `<title>${document.getElementById('title').value}</title>\n`;
+                }
+                if (document.getElementById('description').value) {
+                    metaTags += `<meta name="description" content="${document.getElementById('description').value}">\n`;
+                }
+                if (document.getElementById('keywords').value) {
+                    metaTags += `<meta name="keywords" content="${document.getElementById('keywords').value}">\n`;
+                }
+
+                // Open Graph Tags
+                if (document.getElementById('ogTitle').value) {
+                    metaTags += `<meta property="og:title" content="${document.getElementById('ogTitle').value}">\n`;
+                }
+                if (document.getElementById('ogDescription').value) {
+                    metaTags += `<meta property="og:description" content="${document.getElementById('ogDescription').value}">\n`;
+                }
+                if (document.getElementById('ogImage').value) {
+                    metaTags += `<meta property="og:image" content="${document.getElementById('ogImage').value}">\n`;
+                }
+                if (document.getElementById('ogUrl').value) {
+                    metaTags += `<meta property="og:url" content="${document.getElementById('ogUrl').value}">\n`;
+                }
+
+                // Twitter Card Tags
+                metaTags += `<meta name="twitter:card" content="${document.getElementById('twitterCard').value}">\n`;
+                if (document.getElementById('twitterTitle').value) {
+                    metaTags += `<meta name="twitter:title" content="${document.getElementById('twitterTitle').value}">\n`;
+                }
+                if (document.getElementById('twitterDescription').value) {
+                    metaTags += `<meta name="twitter:description" content="${document.getElementById('twitterDescription').value}">\n`;
+                }
+                if (document.getElementById('twitterImage').value) {
+                    metaTags += `<meta name="twitter:image" content="${document.getElementById('twitterImage').value}">\n`;
+                }
+
+                // Additional Meta Tags
+                if (document.getElementById('author').value) {
+                    metaTags += `<meta name="author" content="${document.getElementById('author').value}">\n`;
+                }
+                metaTags += `<meta name="robots" content="${document.getElementById('robots').value}">\n`;
+                metaTags += `<meta name="viewport" content="${document.getElementById('viewport').value}">\n`;
+
+                metaTagsOutput.textContent = metaTags;
+                result.classList.remove('d-none');
+            }
+        });
+    </script>
+</body>
+</html> 

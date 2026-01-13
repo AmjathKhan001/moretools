@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON to CSV Converter - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- CodeMirror CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css">
+    <style>
+        .CodeMirror {
+            height: 300px;
+            border: 1px solid #ced4da;
+            border-radius: 0.25rem;
+        }
+        .options-card {
+            background-color: #f8f9fc;
+        }
+        .preview-table {
+            font-size: 0.875rem;
+        }
+        .table-container {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .preview-row-count {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        .file-drop-area {
+            border: 2px dashed #ced4da;
+            border-radius: 0.25rem;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .file-drop-area:hover {
+            background-color: #f8f9fa;
+        }
+        .file-drop-area.highlight {
+            border-color: #4e73df;
+            background-color: rgba(78, 115, 223, 0.1);
+        }
+        .option-description {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">JSON to CSV Converter</h1>
+                
+                <!-- Input Section -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">JSON Input</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div id="jsonInput"></div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-3">
+                            <div>
+                                <button class="btn btn-outline-secondary btn-sm me-2" id="loadSampleBtn">
+                                    <i class="fas fa-file-code"></i> Load Sample
+                                </button>
+                                <div class="btn-group">
+                                    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-upload"></i> Import
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="#" id="uploadJsonBtn">Upload JSON File</a></li>
+                                        <li><a class="dropdown-item" href="#" id="pasteJsonBtn">Paste from Clipboard</a></li>
+                                    </ul>
+                                </div>
+                                <input type="file" id="jsonFileInput" accept=".json,application/json" hidden>
+                            </div>
+                            <button class="btn btn-outline-danger btn-sm" id="clearJsonBtn">
+                                <i class="fas fa-trash-alt"></i> Clear
+                            </button>
+                        </div>
+                        
+                        <div class="file-drop-area mb-3" id="dropArea">
+                            <i class="fas fa-file-import fa-2x mb-2"></i>
+                            <p class="mb-0">Drag and drop your JSON file here</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Options Section -->
+                <div class="card mb-4 options-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Conversion Options</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="csvDelimiter" class="form-label">CSV Delimiter</label>
+                                    <select class="form-select" id="csvDelimiter">
+                                        <option value="," selected>Comma (,)</option>
+                                        <option value=";">Semicolon (;)</option>
+                                        <option value="\t">Tab (\t)</option>
+                                        <option value="|">Pipe (|)</option>
+                                        <option value="custom">Custom</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3 d-none" id="customDelimiterContainer">
+                                    <label for="customDelimiter" class="form-label">Custom Delimiter</label>
+                                    <input type="text" class="form-control" id="customDelimiter" maxlength="1">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="flattenStructure" class="form-label d-block">Object Handling</label>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="objectHandling" id="flattenStructure" value="flatten" checked>
+                                        <label class="form-check-label" for="flattenStructure">Flatten nested objects</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="objectHandling" id="stringifyObjects" value="stringify">
+                                        <label class="form-check-label" for="stringifyObjects">Stringify objects</label>
+                                    </div>
+                                    <div class="option-description">
+                                        Choose how to handle nested objects in your JSON
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="includeHeader" checked>
+                                        <label class="form-check-label" for="includeHeader">
+                                            Include header row
+                                        </label>
+                                    </div>
+                                    <div class="option-description">
+                                        Include property names as the first row in CSV
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="wrapFields" checked>
+                                        <label class="form-check-label" for="wrapFields">
+                                            Wrap fields in quotes
+                                        </label>
+                                    </div>
+                                    <div class="option-description">
+                                        Enclose fields in double quotes to preserve commas and special characters
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="arrayToRows">
+                                        <label class="form-check-label" for="arrayToRows">
+                                            Convert array items to rows
+                                        </label>
+                                    </div>
+                                    <div class="option-description">
+                                        If input is an array of objects, each object will be a row
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-grid mt-3">
+                            <button class="btn btn-primary" id="convertBtn">
+                                <i class="fas fa-exchange-alt"></i> Convert JSON to CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Result Section -->
+                <div class="card mb-4 d-none" id="resultSection">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">CSV Output</h5>
+                        <div>
+                            <button class="btn btn-outline-success btn-sm me-2" id="downloadBtn">
+                                <i class="fas fa-download"></i> Download CSV
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm" id="copyBtn">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info mb-3">
+                            <span id="conversionSummary">JSON successfully converted to CSV.</span>
+                        </div>
+                        
+                        <ul class="nav nav-tabs mb-3" id="resultTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="preview-tab" data-bs-toggle="tab" data-bs-target="#preview" type="button" role="tab" aria-controls="preview" aria-selected="true">Preview</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="raw-tab" data-bs-toggle="tab" data-bs-target="#raw" type="button" role="tab" aria-controls="raw" aria-selected="false">Raw CSV</button>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content" id="resultTabsContent">
+                            <div class="tab-pane fade show active" id="preview" role="tabpanel" aria-labelledby="preview-tab">
+                                <div class="table-container">
+                                    <table class="table table-striped table-bordered preview-table" id="previewTable">
+                                        <!-- Table content will be generated here -->
+                                    </table>
+                                </div>
+                                <div class="text-center mt-2 preview-row-count" id="previewRowCount"></div>
+                            </div>
+                            <div class="tab-pane fade" id="raw" role="tabpanel" aria-labelledby="raw-tab">
+                                <textarea class="form-control" id="csvOutput" rows="10" readonly></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>The JSON to CSV Converter allows you to transform complex JSON data into CSV (Comma-Separated Values) format for use in spreadsheet applications and data analysis tools.</p>
+                        
+                        <h5>Features</h5>
+                        <ul>
+                            <li><strong>Flexible conversion:</strong> Convert JSON arrays of objects or single objects to CSV format</li>
+                            <li><strong>Nested object handling:</strong> Choose to flatten nested objects (dot notation) or stringify them</li>
+                            <li><strong>Customizable delimiters:</strong> Use comma, semicolon, tab, or custom delimiters</li>
+                            <li><strong>File import/export:</strong> Upload JSON files and download the resulting CSV</li>
+                            <li><strong>Data preview:</strong> See a tabular preview of your converted data</li>
+                            <li><strong>Multiple input methods:</strong> Type directly, upload files, paste from clipboard, or drag and drop</li>
+                            <li><strong>Client-side processing:</strong> All conversion happens in your browser for privacy and security</li>
+                        </ul>
+                        
+                        <h5>Common Use Cases</h5>
+                        <ul>
+                            <li>Converting API responses (often in JSON) to CSV for spreadsheet analysis</li>
+                            <li>Transforming JSON-formatted data exports for import into database systems</li>
+                            <li>Preparing data for import into Excel, Google Sheets, or other spreadsheet applications</li>
+                            <li>Converting configuration data between formats for different system requirements</li>
+                            <li>Data migration between systems with different format requirements</li>
+                        </ul>
+                        
+                        <h5>How It Works</h5>
+                        <ol>
+                            <li>Input your JSON data using the editor, file upload, or paste functionality</li>
+                            <li>Configure conversion options including delimiter, object handling, and formatting preferences</li>
+                            <li>Click the "Convert" button to transform your JSON to CSV format</li>
+                            <li>Preview the results in tabular format or view the raw CSV output</li>
+                            <li>Download the CSV file or copy the contents to your clipboard</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="csv-to-json-converter.html"><i class="fas fa-exchange-alt"></i> CSV to JSON Converter</a></li>
+                            <li><a href="json-formatter.html"><i class="fas fa-code"></i> JSON Formatter</a></li>
+                            <li><a href="xml-to-json-converter.html"><i class="fas fa-code"></i> XML to JSON Converter</a></li>
+                            <li><a href="character-counter.html"><i class="fas fa-text-width"></i> Character Counter</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- CodeMirror JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize CodeMirror
+            const jsonEditor = CodeMirror(document.getElementById('jsonInput'), {
+                mode: {name: "javascript", json: true},
+                theme: "dracula",
+                lineNumbers: true,
+                indentUnit: 2,
+                tabSize: 2,
+                lineWrapping: true,
+                gutters: ["CodeMirror-linenumbers"],
+                autoCloseBrackets: true,
+                matchBrackets: true
+            });
+            
+            // Set initial editor height
+            jsonEditor.setSize(null, 300);
+            
+            // DOM elements
+            const loadSampleBtn = document.getElementById('loadSampleBtn');
+            const uploadJsonBtn = document.getElementById('uploadJsonBtn');
+            const pasteJsonBtn = document.getElementById('pasteJsonBtn');
+            const jsonFileInput = document.getElementById('jsonFileInput');
+            const clearJsonBtn = document.getElementById('clearJsonBtn');
+            const dropArea = document.getElementById('dropArea');
+            const csvDelimiter = document.getElementById('csvDelimiter');
+            const customDelimiterContainer = document.getElementById('customDelimiterContainer');
+            const customDelimiter = document.getElementById('customDelimiter');
+            const convertBtn = document.getElementById('convertBtn');
+            const resultSection = document.getElementById('resultSection');
+            const previewTable = document.getElementById('previewTable');
+            const previewRowCount = document.getElementById('previewRowCount');
+            const csvOutput = document.getElementById('csvOutput');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const conversionSummary = document.getElementById('conversionSummary');
+            
+            // Event listeners
+            loadSampleBtn.addEventListener('click', loadSampleJson);
+            uploadJsonBtn.addEventListener('click', () => jsonFileInput.click());
+            jsonFileInput.addEventListener('change', handleFileUpload);
+            pasteJsonBtn.addEventListener('click', pasteFromClipboard);
+            clearJsonBtn.addEventListener('click', clearJson);
+            csvDelimiter.addEventListener('change', toggleCustomDelimiter);
+            convertBtn.addEventListener('click', convertJsonToCsv);
+            downloadBtn.addEventListener('click', downloadCsv);
+            copyBtn.addEventListener('click', copyCsvToClipboard);
+            
+            // Drag and drop functionality
+            dropArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropArea.classList.add('highlight');
+            });
+            
+            dropArea.addEventListener('dragleave', () => {
+                dropArea.classList.remove('highlight');
+            });
+            
+            dropArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropArea.classList.remove('highlight');
+                
+                if (e.dataTransfer.files.length) {
+                    const file = e.dataTransfer.files[0];
+                    if (file.type === 'application/json' || file.name.endsWith('.json')) {
+                        readJsonFile(file);
+                    } else {
+                        alert('Please drop a JSON file.');
+                    }
+                }
+            });
+            
+            // Sample JSON data
+            function loadSampleJson() {
+                const sampleJson = [
+                    {
+                        "id": 1,
+                        "name": "John Doe",
+                        "email": "john.doe@example.com",
+                        "age": 28,
+                        "address": {
+                            "street": "123 Main St",
+                            "city": "Boston",
+                            "state": "MA",
+                            "zip": "02108"
+                        },
+                        "phone": "555-123-4567",
+                        "active": true,
+                        "tags": ["customer", "premium"]
+                    },
+                    {
+                        "id": 2,
+                        "name": "Jane Smith",
+                        "email": "jane.smith@example.com",
+                        "age": 32,
+                        "address": {
+                            "street": "456 Park Ave",
+                            "city": "New York",
+                            "state": "NY",
+                            "zip": "10022"
+                        },
+                        "phone": "555-987-6543",
+                        "active": true,
+                        "tags": ["customer"]
+                    },
+                    {
+                        "id": 3,
+                        "name": "Bob Johnson",
+                        "email": "bob.johnson@example.com",
+                        "age": 45,
+                        "address": {
+                            "street": "789 Pine St",
+                            "city": "San Francisco",
+                            "state": "CA",
+                            "zip": "94109"
+                        },
+                        "phone": "555-567-8901",
+                        "active": false,
+                        "tags": ["former", "trial"]
+                    }
+                ];
+                
+                jsonEditor.setValue(JSON.stringify(sampleJson, null, 2));
+            }
+            
+            // File upload handling
+            function handleFileUpload(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    readJsonFile(file);
+                }
+                // Reset file input
+                jsonFileInput.value = '';
+            }
+            
+            function readJsonFile(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        // Try to parse and format the JSON
+                        const json = JSON.parse(e.target.result);
+                        jsonEditor.setValue(JSON.stringify(json, null, 2));
+                    } catch (error) {
+                        alert('Error parsing JSON file: ' + error.message);
+                        console.error(error);
+                    }
+                };
+                reader.readAsText(file);
+            }
+            
+            // Paste from clipboard
+            async function pasteFromClipboard() {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    try {
+                        // Try to parse and format the JSON
+                        const json = JSON.parse(text);
+                        jsonEditor.setValue(JSON.stringify(json, null, 2));
+                    } catch (error) {
+                        alert('Clipboard content is not valid JSON: ' + error.message);
+                    }
+                } catch (error) {
+                    alert('Unable to read from clipboard. You may need to grant clipboard permission.');
+                }
+            }
+            
+            // Clear JSON input
+            function clearJson() {
+                jsonEditor.setValue('');
+                resultSection.classList.add('d-none');
+            }
+            
+            // Toggle custom delimiter input
+            function toggleCustomDelimiter() {
+                if (csvDelimiter.value === 'custom') {
+                    customDelimiterContainer.classList.remove('d-none');
+                } else {
+                    customDelimiterContainer.classList.add('d-none');
+                }
+            }
+            
+            // Convert JSON to CSV
+            function convertJsonToCsv() {
+                try {
+                    // Get JSON input
+                    const jsonString = jsonEditor.getValue().trim();
+                    if (!jsonString) {
+                        alert('Please enter JSON data.');
+                        return;
+                    }
+                    
+                    const jsonData = JSON.parse(jsonString);
+                    
+                    // Get options
+                    let delimiter = csvDelimiter.value;
+                    if (delimiter === 'custom') {
+                        delimiter = customDelimiter.value || ',';
+                    } else if (delimiter === '\\t') {
+                        delimiter = '\t';
+                    }
+                    
+                    const includeHeader = document.getElementById('includeHeader').checked;
+                    const wrapFields = document.getElementById('wrapFields').checked;
+                    const objectHandling = document.querySelector('input[name="objectHandling"]:checked').value;
+                    const arrayToRows = document.getElementById('arrayToRows').checked;
+                    
+                    // Process the JSON
+                    let dataArray = [];
+                    let headers = [];
+                    
+                    // Handle array or object
+                    if (Array.isArray(jsonData)) {
+                        if (arrayToRows && jsonData.length > 0 && typeof jsonData[0] === 'object') {
+                            dataArray = jsonData;
+                        } else {
+                            // Array of primitives or array of arrays
+                            dataArray = [jsonData];
+                        }
+                    } else if (typeof jsonData === 'object' && jsonData !== null) {
+                        dataArray = [jsonData];
+                    } else {
+                        throw new Error('Input must be a JSON object or array of objects');
+                    }
+                    
+                    // Extract all possible headers from data
+                    if (dataArray.length > 0) {
+                        headers = getHeaders(dataArray, objectHandling === 'flatten');
+                    }
+                    
+                    // Generate CSV content
+                    let csvContent = '';
+                    
+                    // Add header row if needed
+                    if (includeHeader && headers.length > 0) {
+                        csvContent += headers.map(header => formatField(header, wrapFields, delimiter)).join(delimiter) + '\n';
+                    }
+                    
+                    // Add data rows
+                    dataArray.forEach(item => {
+                        const row = headers.map(header => {
+                            let value = getNestedValue(item, header, objectHandling === 'flatten');
+                            return formatField(value, wrapFields, delimiter);
+                        });
+                        csvContent += row.join(delimiter) + '\n';
+                    });
+                    
+                    // Update the UI with results
+                    csvOutput.value = csvContent;
+                    generatePreviewTable(headers, dataArray, objectHandling === 'flatten');
+                    
+                    // Show the result section
+                    resultSection.classList.remove('d-none');
+                    
+                    // Update conversion summary
+                    conversionSummary.textContent = `Converted ${dataArray.length} record${dataArray.length !== 1 ? 's' : ''} with ${headers.length} field${headers.length !== 1 ? 's' : ''}.`;
+                    
+                    // Scroll to results
+                    resultSection.scrollIntoView({ behavior: 'smooth' });
+                } catch (error) {
+                    alert('Error converting JSON to CSV: ' + error.message);
+                    console.error(error);
+                }
+            }
+            
+            // Helper function to get all possible headers from data
+            function getHeaders(dataArray, flatten) {
+                const headerSet = new Set();
+                
+                dataArray.forEach(item => {
+                    if (flatten) {
+                        // For flattened objects, collect all nested keys
+                        collectKeys(item, '', headerSet);
+                    } else {
+                        // For non-flattened objects, just collect top-level keys
+                        Object.keys(item).forEach(key => headerSet.add(key));
+                    }
+                });
+                
+                return Array.from(headerSet);
+            }
+            
+            // Helper function to recursively collect keys from nested objects
+            function collectKeys(obj, prefix, keySet) {
+                if (typeof obj !== 'object' || obj === null) {
+                    return;
+                }
+                
+                Object.keys(obj).forEach(key => {
+                    const newKey = prefix ? `${prefix}.${key}` : key;
+                    
+                    if (typeof obj[key] === 'object' && obj[key] !== null && !Array.isArray(obj[key])) {
+                        // Recursively collect keys from nested objects
+                        collectKeys(obj[key], newKey, keySet);
+                    } else {
+                        keySet.add(newKey);
+                    }
+                });
+            }
+            
+            // Helper function to get a value from a nested object path
+            function getNestedValue(obj, path, flatten) {
+                if (!flatten) {
+                    // If not flattening, just return the top-level property
+                    const value = obj[path];
+                    return formatValue(value);
+                }
+                
+                // For flattened objects, traverse the path
+                const parts = path.split('.');
+                let current = obj;
+                
+                for (const part of parts) {
+                    if (current === null || current === undefined) {
+                        return '';
+                    }
+                    current = current[part];
+                }
+                
+                return formatValue(current);
+            }
+            
+            // Helper function to format a value for CSV
+            function formatValue(value) {
+                if (value === null || value === undefined) {
+                    return '';
+                } else if (typeof value === 'object') {
+                    return JSON.stringify(value);
+                } else {
+                    return String(value);
+                }
+            }
+            
+            // Helper function to format a field for CSV
+            function formatField(value, wrapFields, delimiter) {
+                if (value === null || value === undefined) {
+                    return wrapFields ? '""' : '';
+                }
+                
+                const stringValue = String(value);
+                
+                if (wrapFields || 
+                    stringValue.includes(delimiter) || 
+                    stringValue.includes('"') || 
+                    stringValue.includes('\n')) {
+                    // Escape double quotes by doubling them
+                    return '"' + stringValue.replace(/"/g, '""') + '"';
+                }
+                
+                return stringValue;
+            }
+            
+            // Generate the preview table
+            function generatePreviewTable(headers, dataArray, flatten) {
+                previewTable.innerHTML = '';
+                
+                // Create header row
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                
+                headers.forEach(header => {
+                    const th = document.createElement('th');
+                    th.textContent = header;
+                    headerRow.appendChild(th);
+                });
+                
+                thead.appendChild(headerRow);
+                previewTable.appendChild(thead);
+                
+                // Create data rows (limit to 100 for performance)
+                const tbody = document.createElement('tbody');
+                const displayData = dataArray.slice(0, 100);
+                
+                displayData.forEach(item => {
+                    const tr = document.createElement('tr');
+                    
+                    headers.forEach(header => {
+                        const td = document.createElement('td');
+                        const value = getNestedValue(item, header, flatten);
+                        td.textContent = value;
+                        tr.appendChild(td);
+                    });
+                    
+                    tbody.appendChild(tr);
+                });
+                
+                previewTable.appendChild(tbody);
+                
+                // Update preview row count text
+                if (dataArray.length > 100) {
+                    previewRowCount.textContent = `Showing 100 of ${dataArray.length} rows`;
+                } else {
+                    previewRowCount.textContent = `Showing all ${dataArray.length} row${dataArray.length !== 1 ? 's' : ''}`;
+                }
+            }
+            
+            // Download CSV file
+            function downloadCsv() {
+                const csvContent = csvOutput.value;
+                if (!csvContent) {
+                    alert('No CSV content to download.');
+                    return;
+                }
+                
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', 'exported_data.csv');
+                link.style.display = 'none';
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            
+            // Copy CSV to clipboard
+            function copyCsvToClipboard() {
+                const csvContent = csvOutput.value;
+                if (!csvContent) {
+                    alert('No CSV content to copy.');
+                    return;
+                }
+                
+                navigator.clipboard.writeText(csvContent).then(() => {
+                    // Show success feedback
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalText;
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                    alert('Failed to copy to clipboard.');
+                });
+            }
+        });
+    </script>
+</body>
+</html> 

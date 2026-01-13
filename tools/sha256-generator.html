@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHA-256 Hash Generator - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">SHA-256 Hash Generator</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <label for="inputType" class="form-label">Input Type</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="inputType" id="textInput" checked>
+                                <label class="btn btn-outline-primary" for="textInput">
+                                    <i class="fas fa-font"></i> Text
+                                </label>
+                                <input type="radio" class="btn-check" name="inputType" id="fileInput">
+                                <label class="btn btn-outline-primary" for="fileInput">
+                                    <i class="fas fa-file"></i> File
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="textInputSection">
+                            <div class="mb-4">
+                                <label for="textContent" class="form-label">Enter Text</label>
+                                <textarea class="form-control" id="textContent" rows="5" placeholder="Enter text to generate SHA-256 hash..."></textarea>
+                            </div>
+                        </div>
+
+                        <div id="fileInputSection" class="d-none">
+                            <div class="mb-4">
+                                <label for="fileInputElement" class="form-label">Select File</label>
+                                <input type="file" class="form-control" id="fileInputElement">
+                                <div class="form-text">Maximum file size: 100MB</div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary w-100" id="generateBtn">
+                            <i class="fas fa-hashtag"></i> Generate SHA-256 Hash
+                        </button>
+
+                        <div id="result" class="mt-4 d-none">
+                            <div class="alert alert-success mb-2">
+                                <h5>SHA-256 Hash</h5>
+                                <div class="position-relative">
+                                    <input type="text" class="form-control" id="hashResult" readonly>
+                                    <button class="btn btn-sm btn-success position-absolute top-0 end-0 m-1" id="copyBtn">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="alert alert-info">
+                                <strong>Hash Length:</strong> 64 characters (256 bits)
+                            </div>
+                        </div>
+
+                        <div id="loading" class="text-center my-4 d-none">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Generating SHA-256 hash...</p>
+                        </div>
+
+                        <div id="error" class="mt-4 d-none">
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle"></i> <span id="errorMessage"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>Generate SHA-256 hash values from text or files. SHA-256 is a strong cryptographic hash function that produces a 256-bit (64-character) hash value, commonly used for digital signatures, file integrity verification, and password storage.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>Generate SHA-256 hashes from text input</li>
+                            <li>Generate SHA-256 hashes from file uploads (up to 100MB)</li>
+                            <li>One-click copy to clipboard</li>
+                            <li>Client-side processing (your data never leaves your browser)</li>
+                            <li>Fast and efficient calculation</li>
+                            <li>Mobile-friendly interface</li>
+                            <li>Free to use</li>
+                        </ul>
+                        <h5>Security Note</h5>
+                        <p>SHA-256 is currently considered secure for most applications, but for password storage, it's recommended to use specialized password hashing algorithms like Argon2, bcrypt, or PBKDF2 with appropriate salt values.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="md5-hash.html"><i class="fas fa-hashtag"></i> MD5 Hash Generator</a></li>
+                            <li><a href="password-generator.html"><i class="fas fa-key"></i> Password Generator</a></li>
+                            <li><a href="base64-encoder.html"><i class="fas fa-exchange-alt"></i> Base64 Encoder/Decoder</a></li>
+                            <li><a href="ssl-checker.html"><i class="fas fa-shield-alt"></i> SSL Certificate Checker</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Crypto-JS Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const textInput = document.getElementById('textInput');
+            const fileInput = document.getElementById('fileInput');
+            const textInputSection = document.getElementById('textInputSection');
+            const fileInputSection = document.getElementById('fileInputSection');
+            const textContent = document.getElementById('textContent');
+            const fileInputElement = document.getElementById('fileInputElement');
+            const generateBtn = document.getElementById('generateBtn');
+            const result = document.getElementById('result');
+            const hashResult = document.getElementById('hashResult');
+            const copyBtn = document.getElementById('copyBtn');
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const errorMessage = document.getElementById('errorMessage');
+
+            // Toggle between text and file input
+            textInput.addEventListener('change', function() {
+                textInputSection.classList.remove('d-none');
+                fileInputSection.classList.add('d-none');
+            });
+
+            fileInput.addEventListener('change', function() {
+                textInputSection.classList.add('d-none');
+                fileInputSection.classList.remove('d-none');
+            });
+
+            // Generate hash button click handler
+            generateBtn.addEventListener('click', function() {
+                if (textInput.checked) {
+                    generateTextHash();
+                } else {
+                    generateFileHash();
+                }
+            });
+
+            // Copy hash result
+            copyBtn.addEventListener('click', function() {
+                navigator.clipboard.writeText(hashResult.value)
+                    .then(() => {
+                        copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+                        setTimeout(() => {
+                            copyBtn.innerHTML = '<i class="fas fa-copy"></i>';
+                        }, 2000);
+                    });
+            });
+
+            // Generate hash from text
+            function generateTextHash() {
+                const text = textContent.value.trim();
+                if (!text) {
+                    showError('Please enter some text');
+                    return;
+                }
+
+                loading.classList.remove('d-none');
+                result.classList.add('d-none');
+                error.classList.add('d-none');
+
+                setTimeout(() => {
+                    try {
+                        const hash = CryptoJS.SHA256(text).toString();
+                        showResult(hash);
+                    } catch (e) {
+                        showError('Error generating hash: ' + e.message);
+                    } finally {
+                        loading.classList.add('d-none');
+                    }
+                }, 100);
+            }
+
+            // Generate hash from file
+            function generateFileHash() {
+                const file = fileInputElement.files[0];
+                if (!file) {
+                    showError('Please select a file');
+                    return;
+                }
+
+                if (file.size > 100 * 1024 * 1024) { // 100MB limit
+                    showError('File size exceeds 100MB limit');
+                    return;
+                }
+
+                loading.classList.remove('d-none');
+                result.classList.add('d-none');
+                error.classList.add('d-none');
+
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    try {
+                        const content = event.target.result;
+                        const wordArray = CryptoJS.lib.WordArray.create(content);
+                        const hash = CryptoJS.SHA256(wordArray).toString();
+                        showResult(hash);
+                    } catch (e) {
+                        showError('Error generating hash: ' + e.message);
+                    } finally {
+                        loading.classList.add('d-none');
+                    }
+                };
+
+                reader.onerror = function() {
+                    showError('Error reading file');
+                    loading.classList.add('d-none');
+                };
+
+                reader.readAsArrayBuffer(file);
+            }
+
+            // Show result
+            function showResult(hash) {
+                hashResult.value = hash;
+                result.classList.remove('d-none');
+                error.classList.add('d-none');
+            }
+
+            // Show error
+            function showError(message) {
+                errorMessage.textContent = message;
+                error.classList.remove('d-none');
+                result.classList.add('d-none');
+            }
+        });
+    </script>
+</body>
+</html> 

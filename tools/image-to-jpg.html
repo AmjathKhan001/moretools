@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to JPG Converter - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">Image to JPG Converter</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <label for="imageInput" class="form-label">Select Image</label>
+                            <input type="file" class="form-control" id="imageInput" accept="image/*">
+                        </div>
+                        <div class="mb-4">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="quality" class="form-label">Quality (1-100)</label>
+                                    <input type="range" class="form-range" id="quality" min="1" max="100" value="90">
+                                    <div class="text-center" id="qualityValue">90%</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="maxWidth" class="form-label">Max Width (pixels)</label>
+                                    <input type="number" class="form-control" id="maxWidth" value="1920">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div id="imagePreview" class="text-center d-none">
+                                <img id="preview" class="img-fluid mb-3" style="max-height: 300px;">
+                                <button class="btn btn-primary" id="convertBtn">Convert to JPG</button>
+                            </div>
+                        </div>
+                        <div id="result" class="d-none">
+                            <h5>Converted Image</h5>
+                            <img id="convertedImage" class="img-fluid mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="#" id="downloadBtn" class="btn btn-success">
+                                    <i class="fas fa-download"></i> Download JPG
+                                </a>
+                                <div id="fileInfo" class="text-muted"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>Convert your images to JPG format with customizable quality settings. JPG format is ideal for photographs and web images where file size is a concern.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>Convert any image format to JPG</li>
+                            <li>Adjustable quality settings</li>
+                            <li>Maximum width control</li>
+                            <li>File size optimization</li>
+                            <li>Instant preview</li>
+                            <li>Free to use</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="image-to-png.html"><i class="fas fa-image"></i> Image to PNG Converter</a></li>
+                            <li><a href="image-resizer.html"><i class="fas fa-expand"></i> Image Resizer</a></li>
+                            <li><a href="image-compressor.html"><i class="fas fa-compress"></i> Image Compressor</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const imageInput = document.getElementById('imageInput');
+            const imagePreview = document.getElementById('imagePreview');
+            const preview = document.getElementById('preview');
+            const convertBtn = document.getElementById('convertBtn');
+            const result = document.getElementById('result');
+            const convertedImage = document.getElementById('convertedImage');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const qualitySlider = document.getElementById('quality');
+            const qualityValue = document.getElementById('qualityValue');
+            const maxWidth = document.getElementById('maxWidth');
+            const fileInfo = document.getElementById('fileInfo');
+
+            // Update quality value display
+            qualitySlider.addEventListener('input', function() {
+                qualityValue.textContent = this.value + '%';
+            });
+
+            // Handle image selection
+            imageInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.src = e.target.result;
+                        imagePreview.classList.remove('d-none');
+                        result.classList.add('d-none');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Handle conversion
+            convertBtn.addEventListener('click', function() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                // Calculate new dimensions
+                let width = preview.naturalWidth;
+                let height = preview.naturalHeight;
+                
+                if (width > maxWidth.value) {
+                    height = (maxWidth.value * height) / width;
+                    width = maxWidth.value;
+                }
+                
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(preview, 0, 0, width, height);
+                
+                // Convert to JPG with specified quality
+                const quality = qualitySlider.value / 100;
+                convertedImage.src = canvas.toDataURL('image/jpeg', quality);
+                result.classList.remove('d-none');
+                
+                // Calculate file size
+                const base64String = convertedImage.src.split(',')[1];
+                const fileSize = Math.round((base64String.length * 3) / 4);
+                fileInfo.textContent = `File size: ${(fileSize / 1024).toFixed(2)} KB`;
+            });
+
+            // Handle download
+            downloadBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const link = document.createElement('a');
+                link.download = 'converted-image.jpg';
+                link.href = convertedImage.src;
+                link.click();
+            });
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 Encoder/Decoder - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">Base64 Encoder/Decoder</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <div class="btn-group w-100" role="group" aria-label="Operation type">
+                                <input type="radio" class="btn-check" name="operation" id="encodeBtn" checked>
+                                <label class="btn btn-outline-primary" for="encodeBtn">
+                                    <i class="fas fa-lock"></i> Encode
+                                </label>
+                                <input type="radio" class="btn-check" name="operation" id="decodeBtn">
+                                <label class="btn btn-outline-primary" for="decodeBtn">
+                                    <i class="fas fa-unlock"></i> Decode
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="inputType" class="form-label">Input Type</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="inputType" id="textInput" checked>
+                                <label class="btn btn-outline-primary" for="textInput">
+                                    <i class="fas fa-font"></i> Text
+                                </label>
+                                <input type="radio" class="btn-check" name="inputType" id="fileInput">
+                                <label class="btn btn-outline-primary" for="fileInput">
+                                    <i class="fas fa-file"></i> File
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="textInputSection">
+                            <div class="mb-4">
+                                <label for="textContent" class="form-label">Enter Text</label>
+                                <textarea class="form-control" id="textContent" rows="5" placeholder="Enter text to encode/decode..."></textarea>
+                            </div>
+                        </div>
+
+                        <div id="fileInputSection" class="d-none">
+                            <div class="mb-4">
+                                <label for="fileInputElement" class="form-label">Select File</label>
+                                <input type="file" class="form-control" id="fileInputElement">
+                                <div class="form-text">Maximum file size: 10MB</div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary w-100" id="convertBtn">
+                            <i class="fas fa-exchange-alt"></i> Process
+                        </button>
+
+                        <div id="result" class="mt-4 d-none">
+                            <h5>Result</h5>
+                            <div class="position-relative">
+                                <textarea class="form-control" id="resultText" rows="5" readonly></textarea>
+                                <button class="btn btn-sm btn-success position-absolute top-0 end-0 m-2" id="copyButton">
+                                    <i class="fas fa-copy"></i> Copy
+                                </button>
+                            </div>
+                            <div id="downloadSection" class="d-none mt-3">
+                                <a href="#" id="downloadLink" class="btn btn-outline-primary">
+                                    <i class="fas fa-download"></i> Download Result
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="error" class="mt-4 d-none">
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle"></i> <span id="errorMessage"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>Encode or decode text and files using Base64 encoding. Base64 is a group of binary-to-text encoding schemes that represent binary data in an ASCII string format.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>Base64 encoding and decoding</li>
+                            <li>Support for text input</li>
+                            <li>Support for file upload (images, documents, etc.)</li>
+                            <li>Download encoded/decoded files</li>
+                            <li>One-click copy to clipboard</li>
+                            <li>Clear error messages</li>
+                            <li>Mobile-friendly interface</li>
+                            <li>Free to use</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="password-generator.html"><i class="fas fa-key"></i> Password Generator</a></li>
+                            <li><a href="md5-hash.html"><i class="fas fa-hashtag"></i> MD5 Hash Generator</a></li>
+                            <li><a href="ssl-checker.html"><i class="fas fa-shield-alt"></i> SSL Certificate Checker</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const encodeBtn = document.getElementById('encodeBtn');
+            const decodeBtn = document.getElementById('decodeBtn');
+            const textInput = document.getElementById('textInput');
+            const fileInput = document.getElementById('fileInput');
+            const textInputSection = document.getElementById('textInputSection');
+            const fileInputSection = document.getElementById('fileInputSection');
+            const textContent = document.getElementById('textContent');
+            const fileInputElement = document.getElementById('fileInputElement');
+            const convertBtn = document.getElementById('convertBtn');
+            const result = document.getElementById('result');
+            const resultText = document.getElementById('resultText');
+            const downloadSection = document.getElementById('downloadSection');
+            const downloadLink = document.getElementById('downloadLink');
+            const copyButton = document.getElementById('copyButton');
+            const error = document.getElementById('error');
+            const errorMessage = document.getElementById('errorMessage');
+
+            // Toggle between text and file input
+            textInput.addEventListener('change', function() {
+                textInputSection.classList.remove('d-none');
+                fileInputSection.classList.add('d-none');
+            });
+
+            fileInput.addEventListener('change', function() {
+                textInputSection.classList.add('d-none');
+                fileInputSection.classList.remove('d-none');
+            });
+
+            // Process button click
+            convertBtn.addEventListener('click', async function() {
+                try {
+                    if (textInput.checked) {
+                        processText();
+                    } else {
+                        await processFile();
+                    }
+                } catch (e) {
+                    showError(e.message);
+                }
+            });
+
+            // Copy result
+            copyButton.addEventListener('click', function() {
+                navigator.clipboard.writeText(resultText.value)
+                    .then(() => {
+                        const originalText = copyButton.innerHTML;
+                        copyButton.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        setTimeout(() => {
+                            copyButton.innerHTML = originalText;
+                        }, 2000);
+                    });
+            });
+
+            // Process text input
+            function processText() {
+                const text = textContent.value.trim();
+                if (!text) {
+                    showError('Please enter some text');
+                    return;
+                }
+
+                let output;
+                if (encodeBtn.checked) {
+                    output = btoa(unescape(encodeURIComponent(text)));
+                } else {
+                    try {
+                        output = decodeURIComponent(escape(atob(text)));
+                    } catch (e) {
+                        throw new Error('Invalid Base64 input');
+                    }
+                }
+
+                showResult(output, false);
+            }
+
+            // Process file input
+            async function processFile() {
+                const file = fileInputElement.files[0];
+                if (!file) {
+                    showError('Please select a file');
+                    return;
+                }
+
+                if (file.size > 10 * 1024 * 1024) { // 10MB limit
+                    showError('File size exceeds 10MB limit');
+                    return;
+                }
+
+                try {
+                    if (encodeBtn.checked) {
+                        const base64 = await fileToBase64(file);
+                        showResult(base64, true, file.name + '.b64');
+                    } else {
+                        try {
+                            const content = await file.text();
+                            const binary = atob(content);
+                            const bytes = new Uint8Array(binary.length);
+                            for (let i = 0; i < binary.length; i++) {
+                                bytes[i] = binary.charCodeAt(i);
+                            }
+                            const blob = new Blob([bytes]);
+                            const url = URL.createObjectURL(blob);
+                            downloadLink.href = url;
+                            downloadLink.download = 'decoded-file';
+                            showResult('Binary file decoded successfully. Click the download button below.', true);
+                        } catch (e) {
+                            throw new Error('Invalid Base64 file');
+                        }
+                    }
+                } catch (e) {
+                    throw e;
+                }
+            }
+
+            // Convert file to Base64
+            function fileToBase64(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.readAsDataURL(file);
+                    reader.onload = () => {
+                        let base64 = reader.result;
+                        // Remove data URL prefix
+                        base64 = base64.split(',')[1];
+                        resolve(base64);
+                    };
+                    reader.onerror = error => reject(error);
+                });
+            }
+
+            // Show result
+            function showResult(text, isFile, filename) {
+                resultText.value = text;
+                result.classList.remove('d-none');
+                error.classList.add('d-none');
+
+                if (isFile) {
+                    if (encodeBtn.checked) {
+                        downloadLink.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
+                        downloadLink.download = filename || 'encoded.txt';
+                        downloadSection.classList.remove('d-none');
+                    } else {
+                        downloadSection.classList.remove('d-none');
+                    }
+                } else {
+                    downloadSection.classList.add('d-none');
+                }
+            }
+
+            // Show error
+            function showError(message) {
+                errorMessage.textContent = message;
+                error.classList.remove('d-none');
+                result.classList.add('d-none');
+            }
+        });
+    </script>
+</body>
+</html> 

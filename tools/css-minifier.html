@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Minifier - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- CodeMirror CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/css/css.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">CSS Minifier</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <label for="cssEditor" class="form-label mb-0">CSS Input</label>
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-primary" id="formatBtn">
+                                        <i class="fas fa-code"></i> Format
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary" id="minifyBtn">
+                                        <i class="fas fa-compress-alt"></i> Minify
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary" id="validateBtn">
+                                        <i class="fas fa-check-circle"></i> Validate
+                                    </button>
+                                </div>
+                            </div>
+                            <textarea id="cssEditor" class="form-control" rows="10" placeholder="Paste your CSS here..."></textarea>
+                        </div>
+
+                        <div id="result" class="mt-4 d-none">
+                            <h5>Result</h5>
+                            <div class="position-relative">
+                                <pre class="bg-light p-3 rounded"><code id="cssOutput"></code></pre>
+                                <button class="btn btn-sm btn-success position-absolute top-0 end-0 m-2" id="copyButton">
+                                    <i class="fas fa-copy"></i> Copy
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="error" class="mt-4 d-none">
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle"></i> <span id="errorMessage"></span>
+                            </div>
+                        </div>
+
+                        <div id="stats" class="mt-4 d-none">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h6 class="card-title">Original Size</h6>
+                                            <p class="card-text" id="originalSize">0 KB</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h6 class="card-title">Minified Size</h6>
+                                            <p class="card-text" id="minifiedSize">0 KB</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h6 class="card-title">Reduction</h6>
+                                            <p class="card-text" id="reduction">0%</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>Minify and format your CSS code to reduce file size and improve loading times. Perfect for optimizing your website's performance.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>CSS formatting with proper indentation</li>
+                            <li>CSS minification for production use</li>
+                            <li>Basic CSS validation</li>
+                            <li>File size reduction statistics</li>
+                            <li>One-click copy to clipboard</li>
+                            <li>Syntax highlighting</li>
+                            <li>Free to use</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="html-to-markdown.html"><i class="fas fa-code"></i> HTML to Markdown Converter</a></li>
+                            <li><a href="json-formatter.html"><i class="fas fa-code"></i> JSON Formatter</a></li>
+                            <li><a href="base64-encoder.html"><i class="fas fa-key"></i> Base64 Encoder/Decoder</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- CodeMirror JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/css/css.min.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cssEditor = document.getElementById('cssEditor');
+            const cssOutput = document.getElementById('cssOutput');
+            const formatBtn = document.getElementById('formatBtn');
+            const minifyBtn = document.getElementById('minifyBtn');
+            const validateBtn = document.getElementById('validateBtn');
+            const copyButton = document.getElementById('copyButton');
+            const result = document.getElementById('result');
+            const error = document.getElementById('error');
+            const errorMessage = document.getElementById('errorMessage');
+            const stats = document.getElementById('stats');
+            const originalSize = document.getElementById('originalSize');
+            const minifiedSize = document.getElementById('minifiedSize');
+            const reduction = document.getElementById('reduction');
+
+            // Initialize CodeMirror
+            const editor = CodeMirror.fromTextArea(cssEditor, {
+                mode: "css",
+                theme: "monokai",
+                lineNumbers: true,
+                autoCloseBrackets: true,
+                matchBrackets: true,
+                indentUnit: 4,
+                lineWrapping: true
+            });
+
+            function updateStats(original, minified) {
+                const originalBytes = new Blob([original]).size;
+                const minifiedBytes = new Blob([minified]).size;
+                const reductionPercent = ((originalBytes - minifiedBytes) / originalBytes * 100).toFixed(1);
+
+                originalSize.textContent = (originalBytes / 1024).toFixed(2) + ' KB';
+                minifiedSize.textContent = (minifiedBytes / 1024).toFixed(2) + ' KB';
+                reduction.textContent = reductionPercent + '%';
+                stats.classList.remove('d-none');
+            }
+
+            formatBtn.addEventListener('click', function() {
+                const css = editor.getValue();
+                if (!css.trim()) {
+                    showError('Please enter some CSS code');
+                    return;
+                }
+
+                // Basic formatting
+                let formatted = css
+                    .replace(/\s+/g, ' ')
+                    .replace(/\s*{\s*/g, ' {\n    ')
+                    .replace(/;\s*/g, ';\n    ')
+                    .replace(/\s*}\s*/g, '\n}\n')
+                    .replace(/\n\s*\n/g, '\n')
+                    .trim();
+
+                cssOutput.textContent = formatted;
+                result.classList.remove('d-none');
+                error.classList.add('d-none');
+                updateStats(css, formatted);
+            });
+
+            minifyBtn.addEventListener('click', function() {
+                const css = editor.getValue();
+                if (!css.trim()) {
+                    showError('Please enter some CSS code');
+                    return;
+                }
+
+                // Basic minification
+                let minified = css
+                    .replace(/\/\*[\s\S]*?\*\//g, '') // Remove comments
+                    .replace(/\s+/g, ' ') // Replace multiple spaces with single space
+                    .replace(/\s*{\s*/g, '{') // Remove spaces around curly braces
+                    .replace(/\s*}\s*/g, '}') // Remove spaces around closing braces
+                    .replace(/\s*:\s*/g, ':') // Remove spaces around colons
+                    .replace(/;\s*/g, ';') // Remove spaces after semicolons
+                    .replace(/,\s*/g, ',') // Remove spaces after commas
+                    .trim();
+
+                cssOutput.textContent = minified;
+                result.classList.remove('d-none');
+                error.classList.add('d-none');
+                updateStats(css, minified);
+            });
+
+            validateBtn.addEventListener('click', function() {
+                const css = editor.getValue();
+                if (!css.trim()) {
+                    showError('Please enter some CSS code');
+                    return;
+                }
+
+                // Basic validation
+                const errors = [];
+                const lines = css.split('\n');
+                let openBraces = 0;
+
+                lines.forEach((line, index) => {
+                    openBraces += (line.match(/{/g) || []).length;
+                    openBraces -= (line.match(/}/g) || []).length;
+                    
+                    if (openBraces < 0) {
+                        errors.push(`Extra closing brace at line ${index + 1}`);
+                    }
+                });
+
+                if (openBraces > 0) {
+                    errors.push('Unclosed braces detected');
+                }
+
+                if (errors.length > 0) {
+                    showError(errors.join('\n'));
+                } else {
+                    showError('CSS is valid!', 'success');
+                }
+            });
+
+            copyButton.addEventListener('click', function() {
+                navigator.clipboard.writeText(cssOutput.textContent)
+                    .then(() => {
+                        const originalText = copyButton.innerHTML;
+                        copyButton.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        setTimeout(() => {
+                            copyButton.innerHTML = originalText;
+                        }, 2000);
+                    });
+            });
+
+            function showError(message, type = 'error') {
+                errorMessage.textContent = message;
+                error.classList.remove('d-none');
+                result.classList.add('d-none');
+                if (type === 'success') {
+                    error.classList.remove('alert-danger');
+                    error.classList.add('alert-success');
+                } else {
+                    error.classList.remove('alert-success');
+                    error.classList.add('alert-danger');
+                }
+            }
+        });
+    </script>
+</body>
+</html> 

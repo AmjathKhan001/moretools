@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Calculator - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">BMI Calculator</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <div class="btn-group w-100" role="group" aria-label="Unit system">
+                                <input type="radio" class="btn-check" name="units" id="metricUnits" checked>
+                                <label class="btn btn-outline-primary" for="metricUnits">
+                                    <i class="fas fa-ruler"></i> Metric (kg, cm)
+                                </label>
+                                <input type="radio" class="btn-check" name="units" id="imperialUnits">
+                                <label class="btn btn-outline-primary" for="imperialUnits">
+                                    <i class="fas fa-weight"></i> Imperial (lb, ft/in)
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Metric Units Form -->
+                        <div id="metricForm">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="metricWeight" class="form-label">Weight (kg)</label>
+                                    <input type="number" class="form-control" id="metricWeight" placeholder="e.g., 70" min="1" max="500">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="metricHeight" class="form-label">Height (cm)</label>
+                                    <input type="number" class="form-control" id="metricHeight" placeholder="e.g., 175" min="50" max="300">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Imperial Units Form -->
+                        <div id="imperialForm" class="d-none">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="imperialWeight" class="form-label">Weight (lb)</label>
+                                    <input type="number" class="form-control" id="imperialWeight" placeholder="e.g., 154" min="1" max="1000">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="imperialFeet" class="form-label">Height (ft)</label>
+                                    <input type="number" class="form-control" id="imperialFeet" placeholder="e.g., 5" min="1" max="8">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="imperialInches" class="form-label">Height (in)</label>
+                                    <input type="number" class="form-control" id="imperialInches" placeholder="e.g., 9" min="0" max="11">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="age" class="form-label">Age (optional)</label>
+                                    <input type="number" class="form-control" id="age" placeholder="e.g., 30" min="1" max="120">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="gender" class="form-label">Gender (optional)</label>
+                                    <select class="form-select" id="gender">
+                                        <option value="" selected>Not specified</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="calculateBtn" class="btn btn-primary w-100 mb-4">
+                            <i class="fas fa-calculator"></i> Calculate BMI
+                        </button>
+
+                        <div id="result" class="d-none">
+                            <div class="alert alert-info mb-3">
+                                <h5 class="mb-3">Your BMI Result</h5>
+                                <div class="row">
+                                    <div class="col-md-4 text-center">
+                                        <h2 id="bmiValue">0.0</h2>
+                                        <p class="mb-0">BMI Value</p>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div id="bmiCategory" class="h5 mb-2">Normal weight</div>
+                                        <div id="bmiDescription" class="small text-muted">Your BMI is within a healthy weight range.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <h5>BMI Scale</h5>
+                                <div class="progress mb-2" style="height: 30px;">
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: 18.5%; background-color: #17a2b8 !important;" aria-valuenow="18.5" aria-valuemin="0" aria-valuemax="100">Underweight</div>
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 6.5%; background-color: #28a745 !important;" aria-valuenow="6.5" aria-valuemin="0" aria-valuemax="100">Normal</div>
+                                    <div class="progress-bar bg-warning" role="progressbar" style="width: 5%; background-color: #ffc107 !important;" aria-valuenow="5" aria-valuemin="0" aria-valuemax="100">Overweight</div>
+                                    <div class="progress-bar bg-danger" role="progressbar" style="width: 70%; background-color: #dc3545 !important;" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100">Obese</div>
+                                </div>
+                                <div class="d-flex justify-content-between small">
+                                    <span>0</span>
+                                    <span>18.5</span>
+                                    <span>25</span>
+                                    <span>30</span>
+                                    <span>40+</span>
+                                </div>
+                            </div>
+
+                            <div id="healthAdvice" class="alert alert-success">
+                                <h5>Health Advice</h5>
+                                <p id="adviceText">Maintaining a BMI in the normal range (18.5-24.9) is generally associated with good health. Continue with a balanced diet and regular physical activity.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>The Body Mass Index (BMI) Calculator helps you determine if you are underweight, normal weight, overweight, or obese based on your height and weight.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>Calculate BMI using both metric (kilograms, centimeters) and imperial (pounds, feet/inches) units</li>
+                            <li>Visual BMI scale showing your position on the standard BMI range</li>
+                            <li>Personalized health advice based on your BMI category</li>
+                            <li>Optional age and gender input for more tailored feedback</li>
+                            <li>Clear explanation of BMI categories with standard ranges</li>
+                            <li>Mobile-friendly interface</li>
+                            <li>Free to use</li>
+                        </ul>
+                        <h5>BMI Categories</h5>
+                        <ul>
+                            <li><strong>Underweight:</strong> BMI less than 18.5</li>
+                            <li><strong>Normal weight:</strong> BMI between 18.5 and 24.9</li>
+                            <li><strong>Overweight:</strong> BMI between 25 and 29.9</li>
+                            <li><strong>Obese:</strong> BMI of 30 or greater</li>
+                        </ul>
+                        <h5>Limitations of BMI</h5>
+                        <p>BMI is a useful but imperfect tool. It doesn't account for factors like muscle mass, bone density, or body fat distribution. Athletes with high muscle mass may have a high BMI without health risks. BMI also doesn't distinguish between fat in different body areas. This calculator is for informational purposes only and is not a substitute for professional medical advice.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="percentage-calculator.html"><i class="fas fa-calculator"></i> Percentage Calculator</a></li>
+                            <li><a href="weight-converter.html"><i class="fas fa-weight"></i> Weight Converter</a></li>
+                            <li><a href="length-converter.html"><i class="fas fa-ruler"></i> Length Converter</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements - Unit toggles
+            const metricUnits = document.getElementById('metricUnits');
+            const imperialUnits = document.getElementById('imperialUnits');
+            const metricForm = document.getElementById('metricForm');
+            const imperialForm = document.getElementById('imperialForm');
+            
+            // Get DOM elements - Input fields
+            const metricWeight = document.getElementById('metricWeight');
+            const metricHeight = document.getElementById('metricHeight');
+            const imperialWeight = document.getElementById('imperialWeight');
+            const imperialFeet = document.getElementById('imperialFeet');
+            const imperialInches = document.getElementById('imperialInches');
+            const age = document.getElementById('age');
+            const gender = document.getElementById('gender');
+            
+            // Get DOM elements - Buttons and results
+            const calculateBtn = document.getElementById('calculateBtn');
+            const result = document.getElementById('result');
+            const bmiValue = document.getElementById('bmiValue');
+            const bmiCategory = document.getElementById('bmiCategory');
+            const bmiDescription = document.getElementById('bmiDescription');
+            const healthAdvice = document.getElementById('healthAdvice');
+            const adviceText = document.getElementById('adviceText');
+
+            // Toggle between metric and imperial units
+            metricUnits.addEventListener('change', function() {
+                if (this.checked) {
+                    metricForm.classList.remove('d-none');
+                    imperialForm.classList.add('d-none');
+                }
+            });
+
+            imperialUnits.addEventListener('change', function() {
+                if (this.checked) {
+                    metricForm.classList.add('d-none');
+                    imperialForm.classList.remove('d-none');
+                }
+            });
+
+            // Calculate BMI function
+            function calculateBMI() {
+                let bmi = 0;
+                let heightInMeters = 0;
+                let weightInKg = 0;
+                
+                // Calculate BMI based on selected unit system
+                if (metricUnits.checked) {
+                    const weight = parseFloat(metricWeight.value);
+                    const height = parseFloat(metricHeight.value);
+                    
+                    if (isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0) {
+                        alert('Please enter valid weight and height values.');
+                        return;
+                    }
+                    
+                    weightInKg = weight;
+                    heightInMeters = height / 100; // Convert cm to meters
+                } else {
+                    const weight = parseFloat(imperialWeight.value);
+                    const feet = parseFloat(imperialFeet.value);
+                    const inches = parseFloat(imperialInches.value) || 0;
+                    
+                    if (isNaN(weight) || isNaN(feet) || weight <= 0 || feet <= 0) {
+                        alert('Please enter valid weight and height values.');
+                        return;
+                    }
+                    
+                    weightInKg = weight * 0.453592; // Convert pounds to kg
+                    heightInMeters = (feet * 12 + inches) * 0.0254; // Convert inches to meters
+                }
+                
+                // Calculate BMI using formula: weight (kg) / height² (m²)
+                bmi = weightInKg / (heightInMeters * heightInMeters);
+                
+                // Update the UI with the BMI result
+                displayBMIResult(bmi);
+            }
+
+            // Display BMI result function
+            function displayBMIResult(bmi) {
+                // Round BMI to 1 decimal place
+                const roundedBMI = Math.round(bmi * 10) / 10;
+                
+                // Update BMI value
+                bmiValue.textContent = roundedBMI.toFixed(1);
+                
+                // Determine BMI category and update UI accordingly
+                let category, description, adviceHTML, alertClass;
+                
+                if (bmi < 18.5) {
+                    category = "Underweight";
+                    description = "Your BMI is below the healthy range.";
+                    adviceHTML = "<p>Being underweight can be associated with certain health risks including:</p>" +
+                        "<ul>" +
+                        "<li>Nutritional deficiencies and weakened immune system</li>" +
+                        "<li>Osteoporosis and bone fragility</li>" +
+                        "<li>Anemia and decreased energy levels</li>" +
+                        "</ul>" +
+                        "<p>Consider consulting a healthcare provider about a balanced diet to help gain weight in a healthy way.</p>";
+                    alertClass = "alert-info";
+                } else if (bmi >= 18.5 && bmi < 25) {
+                    category = "Normal Weight";
+                    description = "Your BMI is within a healthy weight range.";
+                    adviceHTML = "<p>Maintaining a BMI in the normal range (18.5-24.9) is generally associated with good health. Continue with:</p>" +
+                        "<ul>" +
+                        "<li>A balanced diet rich in fruits, vegetables, whole grains, and lean proteins</li>" +
+                        "<li>Regular physical activity (150+ minutes of moderate exercise per week)</li>" +
+                        "<li>Routine health check-ups</li>" +
+                        "</ul>";
+                    alertClass = "alert-success";
+                } else if (bmi >= 25 && bmi < 30) {
+                    category = "Overweight";
+                    description = "Your BMI is above the healthy range.";
+                    adviceHTML = "<p>Being overweight may increase your risk for certain health conditions. Consider:</p>" +
+                        "<ul>" +
+                        "<li>Gradual weight loss through a balanced diet and increased physical activity</li>" +
+                        "<li>Reducing portion sizes and limiting processed foods</li>" +
+                        "<li>Consulting with a healthcare provider about a personalized plan</li>" +
+                        "</ul>" +
+                        "<p>Even modest weight loss (5-10% of body weight) can provide health benefits.</p>";
+                    alertClass = "alert-warning";
+                } else {
+                    category = "Obese";
+                    description = "Your BMI indicates obesity.";
+                    adviceHTML = "<p>Obesity is associated with increased risk for many serious health conditions including:</p>" +
+                        "<ul>" +
+                        "<li>Type 2 diabetes and heart disease</li>" +
+                        "<li>High blood pressure and stroke</li>" +
+                        "<li>Certain types of cancer and sleep apnea</li>" +
+                        "</ul>" +
+                        "<p>It's recommended to consult with healthcare providers for comprehensive evaluation and personalized weight management strategies.</p>";
+                    alertClass = "alert-danger";
+                }
+                
+                // Update UI elements
+                bmiCategory.textContent = category;
+                bmiDescription.textContent = description;
+                adviceText.innerHTML = adviceHTML;
+                
+                // Update health advice alert color
+                healthAdvice.className = `alert ${alertClass}`;
+                
+                // Show result section
+                result.classList.remove('d-none');
+            }
+
+            // Calculate button click handler
+            calculateBtn.addEventListener('click', calculateBMI);
+        });
+    </script>
+</body>
+</html> 

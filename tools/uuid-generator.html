@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UUID Generator - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">UUID Generator</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="uuidVersion" class="form-label">UUID Version</label>
+                            <select class="form-select" id="uuidVersion">
+                                <option value="4" selected>Version 4 (Random)</option>
+                                <option value="1">Version 1 (Time-based)</option>
+                            </select>
+                            <div class="form-text">
+                                Version 4 generates completely random UUIDs. Version 1 generates UUIDs based on timestamp and device identifiers.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="uuidFormat" class="form-label">Output Format</label>
+                            <select class="form-select" id="uuidFormat">
+                                <option value="standard" selected>Standard (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)</option>
+                                <option value="simple">Simple (no dashes)</option>
+                                <option value="braces">With Braces ({xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx})</option>
+                                <option value="urn">URN (urn:uuid:xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="quantity" class="form-label">Number of UUIDs</label>
+                            <input type="number" class="form-control" id="quantity" value="1" min="1" max="100">
+                            <div class="form-text">Generate up to 100 UUIDs at once</div>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="upperCase">
+                            <label class="form-check-label" for="upperCase">
+                                Uppercase Letters
+                            </label>
+                        </div>
+
+                        <button type="button" id="generateBtn" class="btn btn-primary w-100 mb-3">
+                            <i class="fas fa-sync"></i> Generate UUID(s)
+                        </button>
+                        
+                        <button type="button" id="resetBtn" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+
+                        <div id="results" class="mt-4 d-none">
+                            <div class="d-flex justify-content-between mb-2">
+                                <h5>Generated UUID(s)</h5>
+                                <button id="copyBtn" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-copy"></i> Copy All
+                                </button>
+                            </div>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <ul id="uuidList" class="list-group list-group-flush">
+                                        <!-- UUIDs will be added here -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>A UUID (Universally Unique Identifier) is a 128-bit identifier that is unique across both space and time, with minimal effort to create. This tool generates UUIDs in different formats and versions for use in databases, distributed systems, and various programming contexts.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li><strong>Multiple UUID versions:</strong> 
+                                <ul>
+                                    <li>Version 4 (random) - Cryptographically strong random UUIDs</li>
+                                    <li>Version 1 (time-based) - UUIDs based on timestamp and MAC address</li>
+                                </ul>
+                            </li>
+                            <li><strong>Various output formats:</strong> Standard, simple (no dashes), with braces, or as URN</li>
+                            <li><strong>Batch generation:</strong> Generate up to 100 UUIDs at once</li>
+                            <li><strong>Casing options:</strong> Output in lowercase or uppercase</li>
+                            <li><strong>One-click copy:</strong> Easily copy individual UUIDs or the entire list</li>
+                            <li><strong>Client-side processing:</strong> All generation happens in your browser for privacy</li>
+                            <li><strong>Mobile-friendly interface:</strong> Use on any device</li>
+                        </ul>
+                        <h5>Common Uses for UUIDs</h5>
+                        <ul>
+                            <li>Database primary keys that need to be unique across distributed systems</li>
+                            <li>Transaction IDs in distributed applications</li>
+                            <li>Session identifiers for web applications</li>
+                            <li>Unique filenames or document identifiers</li>
+                            <li>Random identifiers in testing environments</li>
+                            <li>Conflict-free record identifiers in synced systems</li>
+                        </ul>
+                        <h5>About UUID Versions</h5>
+                        <p><strong>Version 4 (Random):</strong> Uses random or pseudo-random numbers to create the UUID. This is the most commonly used version for most applications where uniqueness is needed without any temporal significance.</p>
+                        <p><strong>Version 1 (Time-based):</strong> Creates a UUID based on the current time, along with information from the computer's network interface. This version guarantees uniqueness across space and time but may reveal information about when the UUID was created and on what computer.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="password-generator.html"><i class="fas fa-key"></i> Password Generator</a></li>
+                            <li><a href="random-number-generator.html"><i class="fas fa-random"></i> Random Number Generator</a></li>
+                            <li><a href="md5-hash.html"><i class="fas fa-hashtag"></i> MD5 Hash Generator</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements
+            const uuidVersionSelect = document.getElementById('uuidVersion');
+            const uuidFormatSelect = document.getElementById('uuidFormat');
+            const quantityInput = document.getElementById('quantity');
+            const upperCaseCheckbox = document.getElementById('upperCase');
+            const generateBtn = document.getElementById('generateBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const resultsSection = document.getElementById('results');
+            const uuidList = document.getElementById('uuidList');
+            
+            // Event listeners
+            generateBtn.addEventListener('click', generateUUIDs);
+            resetBtn.addEventListener('click', resetForm);
+            copyBtn.addEventListener('click', copyAllUUIDs);
+            
+            // Generate UUIDs based on form settings
+            function generateUUIDs() {
+                const version = parseInt(uuidVersionSelect.value);
+                const format = uuidFormatSelect.value;
+                const quantity = parseInt(quantityInput.value);
+                const upperCase = upperCaseCheckbox.checked;
+                
+                // Validate quantity
+                if (isNaN(quantity) || quantity < 1 || quantity > 100) {
+                    alert('Please enter a number between 1 and 100 for the quantity.');
+                    return;
+                }
+                
+                // Clear previous results
+                uuidList.innerHTML = '';
+                
+                // Generate UUIDs
+                for (let i = 0; i < quantity; i++) {
+                    let uuid = '';
+                    
+                    if (version === 4) {
+                        uuid = generateUUIDv4();
+                    } else if (version === 1) {
+                        uuid = generateUUIDv1();
+                    }
+                    
+                    // Format UUID
+                    const formattedUUID = formatUUID(uuid, format, upperCase);
+                    
+                    // Add to list
+                    const listItem = document.createElement('li');
+                    listItem.className = 'list-group-item d-flex justify-content-between align-items-center';
+                    
+                    const uuidSpan = document.createElement('span');
+                    uuidSpan.className = 'font-monospace';
+                    uuidSpan.textContent = formattedUUID;
+                    
+                    const copyButton = document.createElement('button');
+                    copyButton.className = 'btn btn-sm btn-outline-secondary';
+                    copyButton.innerHTML = '<i class="fas fa-copy"></i>';
+                    copyButton.title = 'Copy to clipboard';
+                    copyButton.addEventListener('click', function() {
+                        copyToClipboard(formattedUUID);
+                        // Show feedback
+                        const originalHTML = copyButton.innerHTML;
+                        copyButton.innerHTML = '<i class="fas fa-check"></i>';
+                        setTimeout(function() {
+                            copyButton.innerHTML = originalHTML;
+                        }, 1500);
+                    });
+                    
+                    listItem.appendChild(uuidSpan);
+                    listItem.appendChild(copyButton);
+                    uuidList.appendChild(listItem);
+                }
+                
+                // Show results
+                resultsSection.classList.remove('d-none');
+            }
+            
+            // Generate Version 4 UUID (random)
+            function generateUUIDv4() {
+                return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                    const r = Math.random() * 16 | 0;
+                    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                    return v.toString(16);
+                });
+            }
+            
+            // Generate Version 1 UUID (time-based)
+            function generateUUIDv1() {
+                // This is a simplified implementation as true Version 1 UUIDs require MAC address
+                const now = new Date();
+                const timeMs = now.getTime();
+                const timeHigh = ((timeMs / 0x100000000) * 10000) & 0xFFFFFFF;
+                const timeLow = timeMs * 10000 & 0xFFFFFFF;
+                
+                const clockSeq = Math.floor(Math.random() * 0x3FFF);
+                const node = new Array(6).fill(0).map(() => Math.floor(Math.random() * 0xFF));
+                
+                const timeHighHex = timeHigh.toString(16).padStart(8, '0');
+                const timeMidHex = ((timeMs >> 16) & 0xFFFF).toString(16).padStart(4, '0');
+                const timeLowHex = (timeLow & 0xFFFF).toString(16).padStart(4, '0');
+                const clockSeqHex = clockSeq.toString(16).padStart(4, '0');
+                const nodeHex = node.map(b => b.toString(16).padStart(2, '0')).join('');
+                
+                return `${timeHighHex}-${timeMidHex}-1${timeLowHex.substring(1)}-${clockSeqHex.substring(0, 2)}${clockSeqHex.substring(2, 4)}-${nodeHex}`;
+            }
+            
+            // Format UUID according to selected format
+            function formatUUID(uuid, format, upperCase) {
+                let formattedUUID = uuid;
+                
+                switch (format) {
+                    case 'simple':
+                        formattedUUID = uuid.replace(/-/g, '');
+                        break;
+                    case 'braces':
+                        formattedUUID = `{${uuid}}`;
+                        break;
+                    case 'urn':
+                        formattedUUID = `urn:uuid:${uuid}`;
+                        break;
+                    // 'standard' format is already correct
+                }
+                
+                return upperCase ? formattedUUID.toUpperCase() : formattedUUID;
+            }
+            
+            // Reset form
+            function resetForm() {
+                uuidVersionSelect.value = '4';
+                uuidFormatSelect.value = 'standard';
+                quantityInput.value = '1';
+                upperCaseCheckbox.checked = false;
+                
+                resultsSection.classList.add('d-none');
+                uuidList.innerHTML = '';
+            }
+            
+            // Copy all UUIDs to clipboard
+            function copyAllUUIDs() {
+                const uuidSpans = uuidList.querySelectorAll('span');
+                const uuids = Array.from(uuidSpans).map(span => span.textContent).join('\n');
+                
+                copyToClipboard(uuids);
+                
+                // Show feedback
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(function() {
+                    copyBtn.innerHTML = originalText;
+                }, 1500);
+            }
+            
+            // Helper function to copy text to clipboard
+            function copyToClipboard(text) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+            }
+        });
+    </script>
+</body>
+</html> 

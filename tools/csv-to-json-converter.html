@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV to JSON Converter - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- CodeMirror CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css">
+    <style>
+        .CodeMirror {
+            height: 350px;
+            border: 1px solid #ced4da;
+            border-radius: 0.25rem;
+        }
+        .preview-table {
+            font-size: 0.9rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .preview-table th {
+            position: sticky;
+            top: 0;
+            background-color: #f8f9fc;
+            z-index: 1;
+        }
+        .btn-csv-sample {
+            font-size: 0.8rem;
+        }
+        .options-section {
+            border-left: 3px solid #4e73df;
+            padding-left: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">CSV to JSON Converter</h1>
+                
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Input CSV Data</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label for="csvInput" class="form-label">Enter or paste your CSV data:</label>
+                                <div>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary btn-csv-sample" id="loadSampleBtn">
+                                        <i class="fas fa-file-alt"></i> Load Sample
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" id="uploadCsvBtn">
+                                        <i class="fas fa-upload"></i> Upload CSV
+                                    </button>
+                                    <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden>
+                                </div>
+                            </div>
+                            <textarea id="csvInput" class="form-control" rows="10" placeholder="Paste your CSV data here or upload a CSV file..."></textarea>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="options-section">
+                                    <h6>CSV Parsing Options</h6>
+                                    <div class="mb-2">
+                                        <label for="delimiter" class="form-label">Delimiter:</label>
+                                        <select class="form-select form-select-sm" id="delimiter">
+                                            <option value="," selected>Comma (,)</option>
+                                            <option value=";">Semicolon (;)</option>
+                                            <option value="\t">Tab</option>
+                                            <option value="|">Pipe (|)</option>
+                                            <option value="custom">Custom...</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-2 d-none" id="customDelimiterContainer">
+                                        <label for="customDelimiter" class="form-label">Custom Delimiter:</label>
+                                        <input type="text" class="form-control form-control-sm" id="customDelimiter" maxlength="1">
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="hasHeader" checked>
+                                        <label class="form-check-label" for="hasHeader">
+                                            First row is header
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="trimValues" checked>
+                                        <label class="form-check-label" for="trimValues">
+                                            Trim whitespace
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="options-section">
+                                    <h6>JSON Output Options</h6>
+                                    <div class="mb-2">
+                                        <label for="jsonIndent" class="form-label">Indent:</label>
+                                        <select class="form-select form-select-sm" id="jsonIndent">
+                                            <option value="2" selected>2 spaces</option>
+                                            <option value="4">4 spaces</option>
+                                            <option value="tab">Tab</option>
+                                            <option value="0">No indentation (minified)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="parseNumbers" checked>
+                                        <label class="form-check-label" for="parseNumbers">
+                                            Parse numeric values
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="parseBooleans" checked>
+                                        <label class="form-check-label" for="parseBooleans">
+                                            Parse boolean values
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="rowArray" checked>
+                                        <label class="form-check-label" for="rowArray">
+                                            Array of objects (vs. object with row IDs)
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <button type="button" id="convertBtn" class="btn btn-primary w-100">
+                                    <i class="fas fa-exchange-alt"></i> Convert to JSON
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button type="button" id="clearBtn" class="btn btn-outline-secondary w-100">
+                                    <i class="fas fa-trash-alt"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="csvPreviewContainer" class="card mb-4 d-none">
+                    <div class="card-header">
+                        <h5 class="mb-0">CSV Preview</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            Showing first <span id="previewRowCount">10</span> rows of your CSV data.
+                        </div>
+                        <div class="table-responsive preview-table">
+                            <table class="table table-sm table-striped table-bordered">
+                                <thead id="csvPreviewHeader">
+                                    <!-- CSV header will be generated here -->
+                                </thead>
+                                <tbody id="csvPreviewBody">
+                                    <!-- CSV data preview will be generated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="jsonOutputContainer" class="card mb-4 d-none">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">JSON Output</h5>
+                        <button type="button" id="copyJsonBtn" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="jsonOutput"></div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>The CSV to JSON Converter is a powerful tool that transforms comma-separated values (CSV) into JavaScript Object Notation (JSON), making it easier to use your data with APIs, web applications, and JavaScript frameworks.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li><strong>Flexible delimiter options:</strong> Convert CSV files using comma, semicolon, tab, pipe, or custom delimiters</li>
+                            <li><strong>File upload support:</strong> Upload CSV files directly from your device</li>
+                            <li><strong>Data preview:</strong> View your CSV data in a table before conversion</li>
+                            <li><strong>Customizable output:</strong> Configure JSON formatting, indentation, and data type parsing</li>
+                            <li><strong>Automatic data type detection:</strong> Intelligently parse numbers and boolean values</li>
+                            <li><strong>Multiple output formats:</strong> Generate JSON as an array of objects or as an object with row IDs</li>
+                            <li><strong>Syntax highlighting:</strong> View the JSON output with proper syntax highlighting</li>
+                            <li><strong>One-click copy:</strong> Copy the converted JSON to your clipboard with a single click</li>
+                            <li><strong>Client-side processing:</strong> All conversion happens in your browser for privacy</li>
+                            <li><strong>Mobile-friendly interface:</strong> Use on any device</li>
+                        </ul>
+                        <h5>Use Cases</h5>
+                        <ul>
+                            <li>Converting spreadsheet data for use in web applications</li>
+                            <li>Preparing data for API requests and responses</li>
+                            <li>Transforming data for use with JavaScript frameworks and libraries</li>
+                            <li>Creating JSON configuration files from CSV data</li>
+                            <li>Converting exported database data between formats</li>
+                            <li>Data migration between different systems</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="json-formatter.html"><i class="fas fa-code"></i> JSON Formatter</a></li>
+                            <li><a href="character-counter.html"><i class="fas fa-text-width"></i> Character Counter</a></li>
+                            <li><a href="text-diff-checker.html"><i class="fas fa-exchange-alt"></i> Text Diff Checker</a></li>
+                            <li><a href="url-encoder.html"><i class="fas fa-link"></i> URL Encoder/Decoder</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- CodeMirror JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize CodeMirror
+            const jsonOutput = CodeMirror(document.getElementById('jsonOutput'), {
+                mode: "application/json",
+                theme: "dracula",
+                lineNumbers: true,
+                readOnly: true
+            });
+            
+            // Get DOM elements
+            const csvInput = document.getElementById('csvInput');
+            const delimiter = document.getElementById('delimiter');
+            const customDelimiterContainer = document.getElementById('customDelimiterContainer');
+            const customDelimiter = document.getElementById('customDelimiter');
+            const hasHeader = document.getElementById('hasHeader');
+            const trimValues = document.getElementById('trimValues');
+            const jsonIndent = document.getElementById('jsonIndent');
+            const parseNumbers = document.getElementById('parseNumbers');
+            const parseBooleans = document.getElementById('parseBooleans');
+            const rowArray = document.getElementById('rowArray');
+            const convertBtn = document.getElementById('convertBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const copyJsonBtn = document.getElementById('copyJsonBtn');
+            const loadSampleBtn = document.getElementById('loadSampleBtn');
+            const uploadCsvBtn = document.getElementById('uploadCsvBtn');
+            const csvFileInput = document.getElementById('csvFileInput');
+            const csvPreviewContainer = document.getElementById('csvPreviewContainer');
+            const csvPreviewHeader = document.getElementById('csvPreviewHeader');
+            const csvPreviewBody = document.getElementById('csvPreviewBody');
+            const jsonOutputContainer = document.getElementById('jsonOutputContainer');
+            
+            // Add event listeners
+            delimiter.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    customDelimiterContainer.classList.remove('d-none');
+                } else {
+                    customDelimiterContainer.classList.add('d-none');
+                }
+                
+                if (csvInput.value.trim() !== '') {
+                    generateCsvPreview();
+                }
+            });
+            
+            customDelimiter.addEventListener('input', function() {
+                if (csvInput.value.trim() !== '') {
+                    generateCsvPreview();
+                }
+            });
+            
+            hasHeader.addEventListener('change', function() {
+                if (csvInput.value.trim() !== '') {
+                    generateCsvPreview();
+                }
+            });
+            
+            trimValues.addEventListener('change', function() {
+                if (csvInput.value.trim() !== '') {
+                    generateCsvPreview();
+                }
+            });
+            
+            csvInput.addEventListener('input', function() {
+                if (this.value.trim() !== '') {
+                    generateCsvPreview();
+                } else {
+                    csvPreviewContainer.classList.add('d-none');
+                    jsonOutputContainer.classList.add('d-none');
+                }
+            });
+            
+            convertBtn.addEventListener('click', convertCsvToJson);
+            clearBtn.addEventListener('click', clearAll);
+            copyJsonBtn.addEventListener('click', copyJsonToClipboard);
+            loadSampleBtn.addEventListener('click', loadSampleCsv);
+            uploadCsvBtn.addEventListener('click', function() {
+                csvFileInput.click();
+            });
+            
+            csvFileInput.addEventListener('change', handleFileUpload);
+            
+            // Function to get the current delimiter
+            function getDelimiter() {
+                const delimiterValue = delimiter.value;
+                if (delimiterValue === 'custom') {
+                    return customDelimiter.value || ',';
+                } else if (delimiterValue === '\\t') {
+                    return '\t';
+                } else {
+                    return delimiterValue;
+                }
+            }
+            
+            // Function to parse CSV string
+            function parseCSV(csvString) {
+                const currentDelimiter = getDelimiter();
+                const shouldTrim = trimValues.checked;
+                const rows = [];
+                
+                // Handle quoted values with RegExp
+                const pattern = new RegExp(
+                    `(\\${currentDelimiter}|\\r?\\n|\\r|^)(?:\"([^\"]*(?:\"\"[^\"]*)*)\"|([^\"\\${currentDelimiter}\\r\\n]*))`,
+                    'gi'
+                );
+                
+                let row = [];
+                let lastIndex = 0;
+                let match;
+                
+                while ((match = pattern.exec(csvString)) !== null) {
+                    if (match[1].length && match[1] !== currentDelimiter) {
+                        // This is a new row
+                        if (row.length > 0) {
+                            rows.push(row);
+                            row = [];
+                        }
+                    }
+                    
+                    // Handle quoted values
+                    const value = match[2] !== undefined 
+                        ? match[2].replace(/""/g, '"') 
+                        : match[3];
+                    
+                    row.push(shouldTrim && value ? value.trim() : value);
+                    lastIndex = pattern.lastIndex;
+                }
+                
+                // Push the last row
+                if (row.length > 0) {
+                    rows.push(row);
+                }
+                
+                // Check if the last character in input was a delimiter or newline
+                if (csvString.substr(lastIndex).indexOf(currentDelimiter) === 0) {
+                    rows[rows.length - 1].push('');
+                }
+                
+                return rows;
+            }
+            
+            // Function to generate CSV preview
+            function generateCsvPreview() {
+                const csvString = csvInput.value.trim();
+                if (csvString === '') {
+                    csvPreviewContainer.classList.add('d-none');
+                    return;
+                }
+                
+                try {
+                    const parsedData = parseCSV(csvString);
+                    if (parsedData.length === 0) {
+                        csvPreviewContainer.classList.add('d-none');
+                        return;
+                    }
+                    
+                    // Get header and data rows
+                    let headerRow = [];
+                    let dataRows = [];
+                    
+                    if (hasHeader.checked && parsedData.length > 0) {
+                        headerRow = parsedData[0];
+                        dataRows = parsedData.slice(1);
+                    } else {
+                        // Generate column numbers as headers
+                        headerRow = parsedData[0].map((_, index) => `Column ${index + 1}`);
+                        dataRows = parsedData;
+                    }
+                    
+                    // Generate header HTML
+                    let headerHtml = '<tr>';
+                    headerRow.forEach(header => {
+                        headerHtml += `<th>${escapeHtml(header)}</th>`;
+                    });
+                    headerHtml += '</tr>';
+                    csvPreviewHeader.innerHTML = headerHtml;
+                    
+                    // Generate data rows HTML (limit to 10 rows for preview)
+                    const previewRows = dataRows.slice(0, 10);
+                    let rowsHtml = '';
+                    previewRows.forEach(row => {
+                        rowsHtml += '<tr>';
+                        // Pad the row with empty cells if needed
+                        const paddedRow = [...row];
+                        while (paddedRow.length < headerRow.length) {
+                            paddedRow.push('');
+                        }
+                        
+                        paddedRow.forEach(cell => {
+                            rowsHtml += `<td>${escapeHtml(cell)}</td>`;
+                        });
+                        rowsHtml += '</tr>';
+                    });
+                    csvPreviewBody.innerHTML = rowsHtml;
+                    
+                    // Update preview row count
+                    document.getElementById('previewRowCount').textContent = Math.min(10, dataRows.length);
+                    
+                    // Show preview container
+                    csvPreviewContainer.classList.remove('d-none');
+                } catch (error) {
+                    console.error('Error generating CSV preview:', error);
+                    csvPreviewContainer.classList.add('d-none');
+                }
+            }
+            
+            // Function to convert CSV to JSON
+            function convertCsvToJson() {
+                const csvString = csvInput.value.trim();
+                if (csvString === '') {
+                    alert('Please enter CSV data.');
+                    return;
+                }
+                
+                try {
+                    const parsedData = parseCSV(csvString);
+                    if (parsedData.length === 0) {
+                        alert('No data found in CSV.');
+                        return;
+                    }
+                    
+                    // Get header and data rows
+                    let headerRow = [];
+                    let dataRows = [];
+                    
+                    if (hasHeader.checked && parsedData.length > 0) {
+                        headerRow = parsedData[0];
+                        dataRows = parsedData.slice(1);
+                    } else {
+                        // Generate column numbers as headers
+                        headerRow = parsedData[0].map((_, index) => `Column ${index + 1}`);
+                        dataRows = parsedData;
+                    }
+                    
+                    // Convert to JSON objects
+                    const jsonData = [];
+                    dataRows.forEach((row, rowIndex) => {
+                        const obj = {};
+                        
+                        // Pad the row with empty cells if needed
+                        const paddedRow = [...row];
+                        while (paddedRow.length < headerRow.length) {
+                            paddedRow.push('');
+                        }
+                        
+                        headerRow.forEach((header, colIndex) => {
+                            let value = paddedRow[colIndex] || '';
+                            
+                            // Parse values if options are selected
+                            if (parseNumbers.checked && !isNaN(value) && value !== '') {
+                                value = Number(value);
+                            } else if (parseBooleans.checked) {
+                                if (value.toLowerCase() === 'true') {
+                                    value = true;
+                                } else if (value.toLowerCase() === 'false') {
+                                    value = false;
+                                }
+                            }
+                            
+                            obj[header] = value;
+                        });
+                        
+                        jsonData.push(obj);
+                    });
+                    
+                    // Format JSON based on options
+                    let outputData;
+                    if (rowArray.checked) {
+                        outputData = jsonData;
+                    } else {
+                        // Object with row IDs
+                        outputData = {};
+                        jsonData.forEach((obj, index) => {
+                            outputData[`row${index + 1}`] = obj;
+                        });
+                    }
+                    
+                    // Set indentation
+                    let indent;
+                    switch (jsonIndent.value) {
+                        case '2':
+                            indent = 2;
+                            break;
+                        case '4':
+                            indent = 4;
+                            break;
+                        case 'tab':
+                            indent = '\t';
+                            break;
+                        case '0':
+                            indent = 0;
+                            break;
+                        default:
+                            indent = 2;
+                    }
+                    
+                    // Convert to JSON string
+                    const jsonString = JSON.stringify(outputData, null, indent);
+                    
+                    // Update CodeMirror
+                    jsonOutput.setValue(jsonString);
+                    jsonOutput.refresh();
+                    
+                    // Show output container
+                    jsonOutputContainer.classList.remove('d-none');
+                } catch (error) {
+                    console.error('Error converting CSV to JSON:', error);
+                    alert('Error converting CSV to JSON. Please check your input and try again.');
+                }
+            }
+            
+            // Function to clear all inputs and outputs
+            function clearAll() {
+                csvInput.value = '';
+                jsonOutput.setValue('');
+                csvPreviewContainer.classList.add('d-none');
+                jsonOutputContainer.classList.add('d-none');
+                csvFileInput.value = '';
+            }
+            
+            // Function to copy JSON to clipboard
+            function copyJsonToClipboard() {
+                const jsonString = jsonOutput.getValue();
+                
+                if (jsonString) {
+                    navigator.clipboard.writeText(jsonString).then(() => {
+                        // Show feedback
+                        const originalText = copyJsonBtn.innerHTML;
+                        copyJsonBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        setTimeout(() => {
+                            copyJsonBtn.innerHTML = originalText;
+                        }, 1500);
+                    }).catch(err => {
+                        console.error('Error copying text: ', err);
+                        alert('Failed to copy JSON to clipboard.');
+                    });
+                }
+            }
+            
+            // Function to load sample CSV
+            function loadSampleCsv() {
+                const sampleCsv = 
+                    'id,name,email,age,active\n' +
+                    '1,John Doe,john@example.com,30,true\n' +
+                    '2,Jane Smith,jane@example.com,25,true\n' +
+                    '3,Bob Johnson,bob@example.com,45,false\n' +
+                    '4,Sarah Williams,sarah@example.com,28,true\n' +
+                    '5,Michael Brown,michael@example.com,35,true';
+                
+                csvInput.value = sampleCsv;
+                delimiter.value = ',';
+                customDelimiterContainer.classList.add('d-none');
+                hasHeader.checked = true;
+                generateCsvPreview();
+            }
+            
+            // Function to handle file upload
+            function handleFileUpload(event) {
+                const file = event.target.files[0];
+                
+                if (file) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        csvInput.value = e.target.result;
+                        generateCsvPreview();
+                    };
+                    
+                    reader.onerror = function() {
+                        alert('Error reading file.');
+                    };
+                    
+                    reader.readAsText(file);
+                }
+            }
+            
+            // Helper function to escape HTML
+            function escapeHtml(text) {
+                return String(text)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+        });
+    </script>
+</body>
+</html> 

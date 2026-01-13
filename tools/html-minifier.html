@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Minifier - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- CodeMirror CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">HTML Minifier</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Input HTML</h5>
+                        <div class="mb-3">
+                            <textarea id="htmlInput" class="form-control" rows="10" placeholder="Paste your HTML code here..."></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5>Minification Options</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="removeComments" checked>
+                                        <label class="form-check-label" for="removeComments">
+                                            Remove comments
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="removeWhitespace" checked>
+                                        <label class="form-check-label" for="removeWhitespace">
+                                            Remove whitespace between tags
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="collapseWhitespace" checked>
+                                        <label class="form-check-label" for="collapseWhitespace">
+                                            Collapse whitespace within text
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="removeOptionalTags">
+                                        <label class="form-check-label" for="removeOptionalTags">
+                                            Remove optional tags (advanced)
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <button id="minifyBtn" class="btn btn-primary w-100">
+                                    <i class="fas fa-compress-alt"></i> Minify HTML
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button id="clearBtn" class="btn btn-outline-secondary w-100">
+                                    <i class="fas fa-trash-alt"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="output" class="d-none">
+                            <h5>Output HTML</h5>
+                            <div class="mb-3 position-relative">
+                                <textarea id="htmlOutput" class="form-control" rows="10" readonly></textarea>
+                                <button id="copyBtn" class="btn btn-sm btn-success position-absolute top-0 end-0 m-2">
+                                    <i class="fas fa-copy"></i> Copy
+                                </button>
+                            </div>
+
+                            <div class="alert alert-info" id="statsContainer">
+                                <h6 class="mb-2">Minification Stats</h6>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <p class="mb-1">Original Size: <span id="originalSize">0</span> bytes</p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p class="mb-1">Minified Size: <span id="minifiedSize">0</span> bytes</p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p class="mb-1">Reduction: <span id="reduction">0</span>%</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="error" class="mt-4 d-none">
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle"></i> <span id="errorMessage"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>Minify HTML code to reduce file size and improve loading times. This tool removes unnecessary characters, whitespace, comments, and optionally optimizes HTML structure without changing its functionality.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>Reduce HTML file size by removing unnecessary characters</li>
+                            <li>Customizable minification options:
+                                <ul>
+                                    <li>Remove HTML comments</li>
+                                    <li>Remove whitespace between HTML tags</li>
+                                    <li>Collapse whitespace within text nodes</li>
+                                    <li>Remove optional HTML tags (advanced)</li>
+                                </ul>
+                            </li>
+                            <li>Instant minification with detailed statistics</li>
+                            <li>Syntax highlighting for better code readability</li>
+                            <li>One-click copy to clipboard</li>
+                            <li>Client-side processing (your code never leaves your browser)</li>
+                            <li>Mobile-friendly interface</li>
+                            <li>Free to use</li>
+                        </ul>
+                        <h5>When to Use HTML Minification</h5>
+                        <ul>
+                            <li>Reduce website loading times</li>
+                            <li>Optimize HTML for production environments</li>
+                            <li>Reduce bandwidth usage and hosting costs</li>
+                            <li>Improve website performance and SEO scores</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="css-minifier.html"><i class="fas fa-compress-alt"></i> CSS Minifier</a></li>
+                            <li><a href="json-formatter.html"><i class="fas fa-code"></i> JSON Formatter</a></li>
+                            <li><a href="html-to-markdown.html"><i class="fas fa-code"></i> HTML to Markdown Converter</a></li>
+                            <li><a href="regex-tester.html"><i class="fas fa-search"></i> Regular Expression Tester</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- CodeMirror JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/matchbrackets.min.js"></script>
+    <!-- HTML Minifier Library -->
+    <script src="https://unpkg.com/html-minifier@4.0.0/dist/htmlminifier.min.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize CodeMirror instances
+            const htmlInputMirror = CodeMirror.fromTextArea(document.getElementById('htmlInput'), {
+                mode: 'htmlmixed',
+                theme: 'monokai',
+                lineNumbers: true,
+                lineWrapping: true,
+                matchBrackets: true
+            });
+
+            const htmlOutputMirror = CodeMirror.fromTextArea(document.getElementById('htmlOutput'), {
+                mode: 'htmlmixed',
+                theme: 'monokai',
+                lineNumbers: true,
+                lineWrapping: true,
+                readOnly: true
+            });
+
+            // Get DOM elements
+            const minifyBtn = document.getElementById('minifyBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const output = document.getElementById('output');
+            const error = document.getElementById('error');
+            const errorMessage = document.getElementById('errorMessage');
+            const originalSize = document.getElementById('originalSize');
+            const minifiedSize = document.getElementById('minifiedSize');
+            const reduction = document.getElementById('reduction');
+
+            // Get option checkboxes
+            const removeComments = document.getElementById('removeComments');
+            const removeWhitespace = document.getElementById('removeWhitespace');
+            const collapseWhitespace = document.getElementById('collapseWhitespace');
+            const removeOptionalTags = document.getElementById('removeOptionalTags');
+
+            // Example HTML code for new users
+            const exampleHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My HTML Page</title>
+    <!-- This is a comment that can be removed -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Welcome to My Website</h1>
+    </header>
+    
+    <main>
+        <section>
+            <h2>About Us</h2>
+            <p>This is a paragraph with some     extra    whitespace.</p>
+            <!-- Another comment -->
+            <div class="container">
+                <ul>
+                    <li>Item 1</li>
+                    <li>Item 2</li>
+                    <li>Item 3</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <p>&copy; 2023 My Website</p>
+    </footer>
+</body>
+</html>`;
+
+            // Set example HTML
+            htmlInputMirror.setValue(exampleHTML);
+
+            // Minify button click handler
+            minifyBtn.addEventListener('click', function() {
+                const htmlInput = htmlInputMirror.getValue();
+                
+                if (!htmlInput.trim()) {
+                    showError('Please enter some HTML code');
+                    return;
+                }
+
+                try {
+                    // Configure minifier options
+                    const options = {
+                        removeComments: removeComments.checked,
+                        collapseWhitespace: collapseWhitespace.checked,
+                        conservativeCollapse: false,
+                        removeAttributeQuotes: false,
+                        removeEmptyAttributes: true,
+                        removeRedundantAttributes: true,
+                        removeOptionalTags: removeOptionalTags.checked,
+                        removeTagWhitespace: removeWhitespace.checked,
+                        minifyJS: true,
+                        minifyCSS: true
+                    };
+
+                    // Minify HTML using html-minifier
+                    const minifiedHTML = window.HTMLMinifier.minify(htmlInput, options);
+                    
+                    // Update output
+                    htmlOutputMirror.setValue(minifiedHTML);
+                    
+                    // Calculate stats
+                    const originalSizeBytes = new Blob([htmlInput]).size;
+                    const minifiedSizeBytes = new Blob([minifiedHTML]).size;
+                    const reductionPercentage = ((originalSizeBytes - minifiedSizeBytes) / originalSizeBytes * 100).toFixed(2);
+                    
+                    originalSize.textContent = originalSizeBytes.toLocaleString();
+                    minifiedSize.textContent = minifiedSizeBytes.toLocaleString();
+                    reduction.textContent = reductionPercentage;
+                    
+                    // Show output, hide error
+                    output.classList.remove('d-none');
+                    error.classList.add('d-none');
+                    
+                } catch (e) {
+                    showError('Error minifying HTML: ' + e.message);
+                }
+            });
+
+            // Clear button click handler
+            clearBtn.addEventListener('click', function() {
+                htmlInputMirror.setValue('');
+                htmlOutputMirror.setValue('');
+                output.classList.add('d-none');
+                error.classList.add('d-none');
+            });
+
+            // Copy button click handler
+            copyBtn.addEventListener('click', function() {
+                const minifiedHTML = htmlOutputMirror.getValue();
+                navigator.clipboard.writeText(minifiedHTML)
+                    .then(() => {
+                        copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        setTimeout(() => {
+                            copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy';
+                        }, 2000);
+                    });
+            });
+
+            // Show error message
+            function showError(message) {
+                errorMessage.textContent = message;
+                error.classList.remove('d-none');
+            }
+        });
+    </script>
+</body>
+</html> 

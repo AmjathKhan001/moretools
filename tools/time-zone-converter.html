@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Zone Converter - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+    <style>
+        .timezone-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid #4e73df;
+        }
+        .timezone-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .timezone-card .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .timezone-time {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4e73df;
+        }
+        .timezone-date {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        .timezone-details {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        .form-control-time {
+            font-family: monospace;
+        }
+        .select2-container {
+            width: 100% !important;
+        }
+        .common-timezones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .common-timezone-btn {
+            font-size: 0.8rem;
+            padding: 5px 10px;
+        }
+        .world-clock-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .results-container {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .time-difference {
+            font-size: 0.85rem;
+            font-style: italic;
+            color: #6c757d;
+        }
+        @media (max-width: 768px) {
+            .timezone-time {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">Time Zone Converter</h1>
+                
+                <!-- Conversion Card -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Convert Time Between Time Zones</h5>
+                        
+                        <div class="row g-3">
+                            <!-- Source Date and Time -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="sourceDateTime" class="form-label">Date & Time</label>
+                                    <input type="text" class="form-control" id="sourceDateTime" placeholder="Select date and time">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="sourceTimezone" class="form-label">Source Time Zone</label>
+                                    <select class="form-select" id="sourceTimezone"></select>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="useCurrentTime" checked>
+                                        <label class="form-check-label" for="useCurrentTime">
+                                            Use current time
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Target Timezone -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Common Target Time Zones</label>
+                                    <div class="common-timezones">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm common-timezone-btn" data-timezone="America/New_York">New York</button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm common-timezone-btn" data-timezone="America/Los_Angeles">Los Angeles</button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm common-timezone-btn" data-timezone="Europe/London">London</button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm common-timezone-btn" data-timezone="Europe/Paris">Paris</button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm common-timezone-btn" data-timezone="Asia/Tokyo">Tokyo</button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm common-timezone-btn" data-timezone="Australia/Sydney">Sydney</button>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="targetTimezone" class="form-label">Target Time Zone</label>
+                                    <select class="form-select" id="targetTimezone"></select>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="addToWorldClock">
+                                        <label class="form-check-label" for="addToWorldClock">
+                                            Add to World Clock
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="button" id="convertBtn" class="btn btn-primary">
+                                <i class="fas fa-exchange-alt"></i> Convert Time
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Conversion Results -->
+                <div id="conversionResults" class="card mb-4 d-none">
+                    <div class="card-header">
+                        <h5 class="mb-0">Conversion Result</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card timezone-card mb-3">
+                                    <div class="card-body">
+                                        <h6 class="card-title" id="sourceTimezoneTitle">Source Time Zone</h6>
+                                        <div class="timezone-time" id="sourceTime">--:--:--</div>
+                                        <div class="timezone-date" id="sourceDate">-- --- ----</div>
+                                        <div class="timezone-details" id="sourceTimezoneInfo">GMT+00:00</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card timezone-card mb-3">
+                                    <div class="card-body">
+                                        <h6 class="card-title" id="targetTimezoneTitle">Target Time Zone</h6>
+                                        <div class="timezone-time" id="targetTime">--:--:--</div>
+                                        <div class="timezone-date" id="targetDate">-- --- ----</div>
+                                        <div class="timezone-details" id="targetTimezoneInfo">GMT+00:00</div>
+                                        <div class="time-difference" id="timeDifference"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- World Clock -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <div class="world-clock-title">
+                            <h5 class="mb-0">World Clock</h5>
+                            <button class="btn btn-sm btn-outline-secondary" id="refreshWorldClock">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-3">Current times in major cities around the world. Click "Add to World Clock" when converting to add more locations.</p>
+                        <div class="results-container">
+                            <div class="row" id="worldClockContainer">
+                                <!-- World Clock items will be added here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tool Description -->
+                <div class="card">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>The Time Zone Converter allows you to easily convert times between different time zones around the world, helping you coordinate across global teams and schedule international events.</p>
+                        
+                        <h5>Features</h5>
+                        <ul>
+                            <li><strong>Accurate conversions:</strong> Convert date and time between any two time zones with precision</li>
+                            <li><strong>Real-time world clock:</strong> View current times in major cities worldwide</li>
+                            <li><strong>Custom location support:</strong> Add your frequently-used locations to the world clock</li>
+                            <li><strong>DST awareness:</strong> Automatically accounts for Daylight Saving Time changes</li>
+                            <li><strong>Time difference calculation:</strong> Shows the hours difference between time zones</li>
+                            <li><strong>User-friendly interface:</strong> Date/time picker and searchable time zone selector</li>
+                            <li><strong>Common time zones:</strong> Quick access to frequently-used time zones</li>
+                        </ul>
+                        
+                        <h5>Common Use Cases</h5>
+                        <ul>
+                            <li>Planning international business meetings</li>
+                            <li>Scheduling calls with colleagues in different countries</li>
+                            <li>Coordinating travel across multiple time zones</li>
+                            <li>Planning when to watch live global events</li>
+                            <li>Managing teams distributed across different regions</li>
+                            <li>Converting flight arrival and departure times</li>
+                        </ul>
+                        
+                        <h5>How to Use</h5>
+                        <ol>
+                            <li>Choose a date and time, or use the current time</li>
+                            <li>Select the source time zone (where the time is initially set)</li>
+                            <li>Select the target time zone (where you want to convert the time to)</li>
+                            <li>Click "Convert Time" to see the equivalent time in the target time zone</li>
+                            <li>Optionally, add the converted time to your World Clock for future reference</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="date-calculator.html"><i class="fas fa-calendar-alt"></i> Date Calculator</a></li>
+                            <li><a href="time-converter.html"><i class="fas fa-clock"></i> Time Converter</a></li>
+                            <li><a href="random-number-generator.html"><i class="fas fa-random"></i> Random Number Generator</a></li>
+                            <li><a href="mortgage-calculator.html"><i class="fas fa-home"></i> Mortgage Calculator</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Moment.js and Moment Timezone -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment-timezone/0.5.37/moment-timezone-with-data.min.js"></script>
+    <!-- Flatpickr -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <!-- Select2 -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize timezones
+            const timezones = moment.tz.names();
+            
+            // Default world clock locations
+            const defaultWorldClockLocations = [
+                'America/New_York',
+                'America/Los_Angeles',
+                'Europe/London',
+                'Europe/Paris',
+                'Asia/Tokyo',
+                'Australia/Sydney'
+            ];
+            
+            // Initialize stored world clock locations from localStorage or use defaults
+            let worldClockLocations = JSON.parse(localStorage.getItem('worldClockLocations')) || defaultWorldClockLocations;
+            
+            // DOM Elements
+            const sourceDateTime = document.getElementById('sourceDateTime');
+            const sourceTimezone = document.getElementById('sourceTimezone');
+            const targetTimezone = document.getElementById('targetTimezone');
+            const useCurrentTime = document.getElementById('useCurrentTime');
+            const addToWorldClock = document.getElementById('addToWorldClock');
+            const convertBtn = document.getElementById('convertBtn');
+            const commonTimezoneButtons = document.querySelectorAll('.common-timezone-btn');
+            const refreshWorldClock = document.getElementById('refreshWorldClock');
+            const worldClockContainer = document.getElementById('worldClockContainer');
+            const conversionResults = document.getElementById('conversionResults');
+            
+            // Results elements
+            const sourceTimezoneTitle = document.getElementById('sourceTimezoneTitle');
+            const sourceTime = document.getElementById('sourceTime');
+            const sourceDate = document.getElementById('sourceDate');
+            const sourceTimezoneInfo = document.getElementById('sourceTimezoneInfo');
+            const targetTimezoneTitle = document.getElementById('targetTimezoneTitle');
+            const targetTime = document.getElementById('targetTime');
+            const targetDate = document.getElementById('targetDate');
+            const targetTimezoneInfo = document.getElementById('targetTimezoneInfo');
+            const timeDifference = document.getElementById('timeDifference');
+            
+            // Initialize Flatpickr
+            const flatpickrInstance = flatpickr(sourceDateTime, {
+                enableTime: true,
+                dateFormat: "Y-m-d H:i",
+                defaultDate: new Date(),
+                time_24hr: true
+            });
+            
+            // Populate timezone selects
+            populateTimezoneSelect(sourceTimezone);
+            populateTimezoneSelect(targetTimezone);
+            
+            // Initialize Select2 for better timezone selection
+            $(sourceTimezone).select2({
+                theme: 'bootstrap-5',
+                templateResult: formatTimezone,
+                templateSelection: formatTimezone
+            });
+            
+            $(targetTimezone).select2({
+                theme: 'bootstrap-5',
+                templateResult: formatTimezone,
+                templateSelection: formatTimezone
+            });
+            
+            // Set initial timezone values based on user's local timezone
+            const localTimezone = moment.tz.guess();
+            sourceTimezone.value = localTimezone;
+            $(sourceTimezone).trigger('change');
+            
+            // Try to set a reasonable default target timezone (opposite side of the world)
+            const oppositeTimezones = {
+                'America': 'Asia/Tokyo',
+                'Europe': 'America/Los_Angeles',
+                'Asia': 'America/New_York',
+                'Australia': 'Europe/London',
+                'Africa': 'America/Los_Angeles',
+                'Pacific': 'Europe/Paris'
+            };
+            
+            const localRegion = localTimezone.split('/')[0];
+            targetTimezone.value = oppositeTimezones[localRegion] || 'Europe/London';
+            $(targetTimezone).trigger('change');
+            
+            // Initialize world clock
+            updateWorldClock();
+            
+            // Event listeners
+            useCurrentTime.addEventListener('change', function() {
+                if (this.checked) {
+                    flatpickrInstance.setDate(new Date());
+                }
+            });
+            
+            convertBtn.addEventListener('click', convertTime);
+            refreshWorldClock.addEventListener('click', updateWorldClock);
+            
+            commonTimezoneButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    targetTimezone.value = this.dataset.timezone;
+                    $(targetTimezone).trigger('change');
+                    convertTime();
+                });
+            });
+            
+            // Set up interval to update world clock
+            setInterval(updateWorldClock, 60000); // Update every minute
+            
+            // Function to populate timezone select
+            function populateTimezoneSelect(selectElement) {
+                // Group timezones by region
+                const timezonesByRegion = {};
+                
+                timezones.forEach(timezone => {
+                    const parts = timezone.split('/');
+                    const region = parts[0];
+                    
+                    if (!timezonesByRegion[region]) {
+                        timezonesByRegion[region] = [];
+                    }
+                    
+                    timezonesByRegion[region].push(timezone);
+                });
+                
+                // Create option groups for each region
+                Object.keys(timezonesByRegion).sort().forEach(region => {
+                    const optgroup = document.createElement('optgroup');
+                    optgroup.label = region;
+                    
+                    timezonesByRegion[region].sort().forEach(timezone => {
+                        const option = document.createElement('option');
+                        option.value = timezone;
+                        option.textContent = formatTimezoneName(timezone);
+                        optgroup.appendChild(option);
+                    });
+                    
+                    selectElement.appendChild(optgroup);
+                });
+            }
+            
+            // Function to format timezone for Select2
+            function formatTimezone(timezone) {
+                if (!timezone.id) return timezone.text;
+                
+                const now = moment().tz(timezone.id);
+                const offset = now.format('Z');
+                const location = formatTimezoneName(timezone.id);
+                
+                return $(`<span>${location} (GMT${offset})</span>`);
+            }
+            
+            // Function to convert time
+            function convertTime() {
+                // Get values
+                let sourceDateTimeValue;
+                if (useCurrentTime.checked) {
+                    sourceDateTimeValue = moment();
+                } else {
+                    sourceDateTimeValue = moment(flatpickrInstance.selectedDates[0]);
+                }
+                
+                const sourceTimezoneValue = sourceTimezone.value;
+                const targetTimezoneValue = targetTimezone.value;
+                
+                // Convert time
+                const sourceTimeInSourceTz = moment.tz(sourceDateTimeValue, sourceTimezoneValue);
+                const targetTimeInTargetTz = sourceTimeInSourceTz.clone().tz(targetTimezoneValue);
+                
+                // Get timezone offsets
+                const sourceOffset = moment.tz(sourceTimezoneValue).format('Z');
+                const targetOffset = moment.tz(targetTimezoneValue).format('Z');
+                
+                // Format source time display
+                sourceTimezoneTitle.textContent = formatTimezoneName(sourceTimezoneValue);
+                sourceTime.textContent = sourceTimeInSourceTz.format('HH:mm:ss');
+                sourceDate.textContent = sourceTimeInSourceTz.format('ddd, MMM D, YYYY');
+                sourceTimezoneInfo.textContent = `GMT${sourceOffset} (${sourceTimezoneValue})`;
+                
+                // Format target time display
+                targetTimezoneTitle.textContent = formatTimezoneName(targetTimezoneValue);
+                targetTime.textContent = targetTimeInTargetTz.format('HH:mm:ss');
+                targetDate.textContent = targetTimeInTargetTz.format('ddd, MMM D, YYYY');
+                targetTimezoneInfo.textContent = `GMT${targetOffset} (${targetTimezoneValue})`;
+                
+                // Show time difference
+                const hourDiff = Math.abs(moment.tz(targetTimezoneValue).utcOffset() - moment.tz(sourceTimezoneValue).utcOffset()) / 60;
+                const direction = moment.tz(targetTimezoneValue).utcOffset() > moment.tz(sourceTimezoneValue).utcOffset() ? 'ahead of' : 'behind';
+                timeDifference.textContent = `${hourDiff} ${hourDiff === 1 ? 'hour' : 'hours'} ${direction} ${formatTimezoneName(sourceTimezoneValue)}`;
+                
+                // Show results
+                conversionResults.classList.remove('d-none');
+                
+                // Add to world clock if selected
+                if (addToWorldClock.checked && !worldClockLocations.includes(targetTimezoneValue)) {
+                    worldClockLocations.push(targetTimezoneValue);
+                    localStorage.setItem('worldClockLocations', JSON.stringify(worldClockLocations));
+                    updateWorldClock();
+                    addToWorldClock.checked = false;
+                }
+            }
+            
+            // Function to update world clock
+            function updateWorldClock() {
+                worldClockContainer.innerHTML = '';
+                
+                worldClockLocations.forEach(timezone => {
+                    const now = moment().tz(timezone);
+                    const offset = now.format('Z');
+                    const formattedTime = now.format('HH:mm:ss');
+                    const formattedDate = now.format('ddd, MMM D');
+                    
+                    const colDiv = document.createElement('div');
+                    colDiv.className = 'col-lg-6 mb-3';
+                    
+                    const cardDiv = document.createElement('div');
+                    cardDiv.className = 'card timezone-card h-100';
+                    
+                    const cardBody = document.createElement('div');
+                    cardBody.className = 'card-body';
+                    
+                    const actionButtons = document.createElement('div');
+                    actionButtons.className = 'd-flex justify-content-end mb-2';
+                    
+                    // Only show remove button if not a default timezone
+                    if (!defaultWorldClockLocations.includes(timezone)) {
+                        const removeButton = document.createElement('button');
+                        removeButton.className = 'btn btn-sm btn-outline-danger';
+                        removeButton.innerHTML = '<i class="fas fa-times"></i>';
+                        removeButton.title = 'Remove from World Clock';
+                        removeButton.onclick = function() {
+                            worldClockLocations = worldClockLocations.filter(tz => tz !== timezone);
+                            localStorage.setItem('worldClockLocations', JSON.stringify(worldClockLocations));
+                            updateWorldClock();
+                        };
+                        actionButtons.appendChild(removeButton);
+                    }
+                    
+                    const title = document.createElement('h6');
+                    title.className = 'card-title';
+                    title.textContent = formatTimezoneName(timezone);
+                    
+                    const timeDiv = document.createElement('div');
+                    timeDiv.className = 'timezone-time';
+                    timeDiv.textContent = formattedTime;
+                    
+                    const dateDiv = document.createElement('div');
+                    dateDiv.className = 'timezone-date';
+                    dateDiv.textContent = formattedDate;
+                    
+                    const detailsDiv = document.createElement('div');
+                    detailsDiv.className = 'timezone-details';
+                    detailsDiv.textContent = `GMT${offset} (${timezone})`;
+                    
+                    cardBody.appendChild(actionButtons);
+                    cardBody.appendChild(title);
+                    cardBody.appendChild(timeDiv);
+                    cardBody.appendChild(dateDiv);
+                    cardBody.appendChild(detailsDiv);
+                    cardDiv.appendChild(cardBody);
+                    colDiv.appendChild(cardDiv);
+                    worldClockContainer.appendChild(colDiv);
+                });
+            }
+            
+            // Helper function to format timezone name for display
+            function formatTimezoneName(timezone) {
+                const parts = timezone.split('/');
+                let city = parts[parts.length - 1].replace(/_/g, ' ');
+                
+                // For special cases like America/Argentina/Buenos_Aires
+                if (parts.length > 2) {
+                    city = parts[parts.length - 1].replace(/_/g, ' ');
+                }
+                
+                return city;
+            }
+        });
+    </script>
+</body>
+</html> 

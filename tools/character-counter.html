@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Character Counter - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .stats-card {
+            transition: all 0.3s ease;
+        }
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4e73df;
+        }
+        .stat-label {
+            font-size: 0.9rem;
+            color: #858796;
+        }
+        .frequency-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        .char-bar {
+            background-color: #e0e0ff;
+            height: 20px;
+            border-radius: 3px;
+        }
+        #textInput {
+            resize: vertical;
+            min-height: 200px;
+        }
+        .alert-info {
+            background-color: #f8f9fc;
+            border-color: #4e73df;
+            color: #4e73df;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">Character Counter</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="textInput" class="form-label">Enter or paste your text below:</label>
+                            <textarea class="form-control" id="textInput" rows="10" placeholder="Type or paste your text here..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="countSpaces" checked>
+                                <label class="form-check-label" for="countSpaces">Count spaces</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="countLineBreaks" checked>
+                                <label class="form-check-label" for="countLineBreaks">Count line breaks</label>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <button type="button" id="clearBtn" class="btn btn-outline-secondary w-100">
+                                    <i class="fas fa-trash-alt"></i> Clear Text
+                                </button>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <button type="button" id="copyBtn" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-copy"></i> Copy Text
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div id="resultsSection" class="mt-4 d-none">
+                    <div class="alert alert-info">
+                        <h5 class="alert-heading"><i class="fas fa-info-circle"></i> Text Statistics</h5>
+                        <p class="mb-0">Below is a detailed analysis of your text.</p>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3 mb-4">
+                            <div class="card stats-card h-100">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="charCount">0</div>
+                                    <div class="stat-label">Characters</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="card stats-card h-100">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="charNoSpaceCount">0</div>
+                                    <div class="stat-label">Characters (no spaces)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="card stats-card h-100">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="wordCount">0</div>
+                                    <div class="stat-label">Words</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="card stats-card h-100">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="lineCount">0</div>
+                                    <div class="stat-label">Lines</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3 mb-4">
+                            <div class="card stats-card h-100">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="paragraphCount">0</div>
+                                    <div class="stat-label">Paragraphs</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="card stats-card h-100">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="sentenceCount">0</div>
+                                    <div class="stat-label">Sentences</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="card stats-card h-100">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="uniqueWordsCount">0</div>
+                                    <div class="stat-label">Unique Words</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-4">
+                            <div class="card stats-card h-100">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="readingTime">0</div>
+                                    <div class="stat-label">Reading Time (min)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Character Frequency</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="charFrequency" class="overflow-auto" style="max-height: 250px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Top Words</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="wordFrequency" class="overflow-auto" style="max-height: 250px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>The Character Counter provides comprehensive text analysis with real-time statistics, helping you understand the composition and structure of your text.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li><strong>Detailed statistics:</strong> Count characters, words, sentences, paragraphs, and lines</li>
+                            <li><strong>Character frequency analysis:</strong> See which characters appear most often in your text</li>
+                            <li><strong>Word frequency analysis:</strong> Identify the most common words in your content</li>
+                            <li><strong>Reading time estimation:</strong> Get an approximate reading time for your text</li>
+                            <li><strong>Customizable counting:</strong> Include or exclude spaces and line breaks</li>
+                            <li><strong>Real-time updates:</strong> See statistics change as you type or edit</li>
+                            <li><strong>One-click copying:</strong> Copy your text to the clipboard with one click</li>
+                            <li><strong>Client-side processing:</strong> All text analysis happens in your browser for privacy</li>
+                            <li><strong>Mobile-friendly interface:</strong> Use on any device</li>
+                        </ul>
+                        <h5>Use Cases</h5>
+                        <ul>
+                            <li>Writers checking word count for articles and essays</li>
+                            <li>Students ensuring they meet assignment length requirements</li>
+                            <li>Social media users staying within character limits</li>
+                            <li>Content analysts studying text composition</li>
+                            <li>SEO specialists analyzing keyword density</li>
+                            <li>Translators comparing text length across languages</li>
+                            <li>Developers checking string lengths</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="word-counter.html"><i class="fas fa-font"></i> Word Counter</a></li>
+                            <li><a href="text-case-converter.html"><i class="fas fa-font"></i> Text Case Converter</a></li>
+                            <li><a href="text-diff-checker.html"><i class="fas fa-exchange-alt"></i> Text Diff Checker</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements
+            const textInput = document.getElementById('textInput');
+            const countSpaces = document.getElementById('countSpaces');
+            const countLineBreaks = document.getElementById('countLineBreaks');
+            const clearBtn = document.getElementById('clearBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const resultsSection = document.getElementById('resultsSection');
+            
+            // Statistics elements
+            const charCount = document.getElementById('charCount');
+            const charNoSpaceCount = document.getElementById('charNoSpaceCount');
+            const wordCount = document.getElementById('wordCount');
+            const lineCount = document.getElementById('lineCount');
+            const paragraphCount = document.getElementById('paragraphCount');
+            const sentenceCount = document.getElementById('sentenceCount');
+            const uniqueWordsCount = document.getElementById('uniqueWordsCount');
+            const readingTime = document.getElementById('readingTime');
+            const charFrequency = document.getElementById('charFrequency');
+            const wordFrequency = document.getElementById('wordFrequency');
+            
+            // Add event listeners
+            textInput.addEventListener('input', analyzeText);
+            countSpaces.addEventListener('change', analyzeText);
+            countLineBreaks.addEventListener('change', analyzeText);
+            clearBtn.addEventListener('click', clearText);
+            copyBtn.addEventListener('click', copyText);
+            
+            // Function to analyze text
+            function analyzeText() {
+                const text = textInput.value;
+                
+                if (text.trim() === '') {
+                    resultsSection.classList.add('d-none');
+                    return;
+                }
+                
+                resultsSection.classList.remove('d-none');
+                
+                // Count characters
+                let chars = text.length;
+                if (!countSpaces.checked) {
+                    chars = text.replace(/\s/g, '').length;
+                }
+                if (!countLineBreaks.checked) {
+                    chars = text.replace(/\n/g, '').length;
+                }
+                
+                // Count characters without spaces
+                const charsNoSpace = text.replace(/\s/g, '').length;
+                
+                // Count words
+                const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+                const wordsList = words.map(word => word.toLowerCase().replace(/[^\w\s]|_/g, "")).filter(word => word.length > 0);
+                
+                // Count unique words
+                const uniqueWords = new Set(wordsList);
+                
+                // Count lines
+                const lines = text.split('\n').filter(line => line.length > 0);
+                
+                // Count paragraphs
+                const paragraphs = text.split(/\n\s*\n/).filter(p => p.trim().length > 0);
+                
+                // Count sentences
+                const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+                
+                // Estimate reading time (average reader: 200 words per minute)
+                const readingTimeMinutes = Math.ceil(words.length / 200);
+                
+                // Character frequency
+                const charFreqMap = {};
+                for (const char of text) {
+                    if (char in charFreqMap) {
+                        charFreqMap[char]++;
+                    } else {
+                        charFreqMap[char] = 1;
+                    }
+                }
+                
+                // Word frequency
+                const wordFreqMap = {};
+                for (const word of wordsList) {
+                    if (word in wordFreqMap) {
+                        wordFreqMap[word]++;
+                    } else {
+                        wordFreqMap[word] = 1;
+                    }
+                }
+                
+                // Update statistics in the DOM
+                charCount.textContent = chars;
+                charNoSpaceCount.textContent = charsNoSpace;
+                wordCount.textContent = words.length;
+                lineCount.textContent = lines.length;
+                paragraphCount.textContent = paragraphs.length;
+                sentenceCount.textContent = sentences.length;
+                uniqueWordsCount.textContent = uniqueWords.size;
+                readingTime.textContent = readingTimeMinutes;
+                
+                // Update character frequency
+                updateFrequencyDisplay(charFreqMap, charFrequency, 10);
+                
+                // Update word frequency
+                updateFrequencyDisplay(wordFreqMap, wordFrequency, 10);
+            }
+            
+            // Function to update frequency displays
+            function updateFrequencyDisplay(freqMap, container, limit) {
+                // Sort by frequency (descending)
+                const sortedEntries = Object.entries(freqMap)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, limit);
+                
+                // Find the maximum frequency for scaling bars
+                const maxFreq = sortedEntries.length > 0 ? sortedEntries[0][1] : 0;
+                
+                // Clear container
+                container.innerHTML = '';
+                
+                // Add frequency items
+                sortedEntries.forEach(([item, freq]) => {
+                    const percentage = Math.round((freq / maxFreq) * 100);
+                    const displayItem = item === ' ' ? '&nbsp;(Space)' : 
+                                       item === '\n' ? '↵ (Line Break)' : 
+                                       item === '\t' ? '→ (Tab)' : 
+                                       escapeHtml(item);
+                    
+                    const div = document.createElement('div');
+                    div.className = 'frequency-item';
+                    div.innerHTML = `
+                        <div style="flex: 1;">${displayItem}</div>
+                        <div style="width: 50px; text-align: right; margin-right: 10px;">${freq}</div>
+                        <div style="width: 100px;">
+                            <div class="char-bar" style="width: ${percentage}%;"></div>
+                        </div>
+                    `;
+                    
+                    container.appendChild(div);
+                });
+            }
+            
+            // Function to clear text
+            function clearText() {
+                textInput.value = '';
+                resultsSection.classList.add('d-none');
+            }
+            
+            // Function to copy text
+            function copyText() {
+                textInput.select();
+                document.execCommand('copy');
+                
+                // Show feedback
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                }, 1500);
+            }
+            
+            // Helper function to escape HTML
+            function escapeHtml(text) {
+                return String(text)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+        });
+    </script>
+</body>
+</html> 

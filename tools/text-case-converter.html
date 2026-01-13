@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Case Converter - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">Text Case Converter</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <label for="inputText" class="form-label">Enter Text</label>
+                            <textarea class="form-control" id="inputText" rows="6" placeholder="Enter or paste your text here..."></textarea>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <label class="form-label">Conversion Options</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button class="btn btn-primary" id="uppercaseBtn">
+                                        <i class="fas fa-arrow-up"></i> UPPERCASE
+                                    </button>
+                                    <button class="btn btn-primary" id="lowercaseBtn">
+                                        <i class="fas fa-arrow-down"></i> lowercase
+                                    </button>
+                                    <button class="btn btn-primary" id="titlecaseBtn">
+                                        <i class="fas fa-font"></i> Title Case
+                                    </button>
+                                    <button class="btn btn-primary" id="sentencecaseBtn">
+                                        <i class="fas fa-paragraph"></i> Sentence case
+                                    </button>
+                                    <button class="btn btn-primary" id="capitalizeBtn">
+                                        <i class="fas fa-font"></i> Capitalize Words
+                                    </button>
+                                    <button class="btn btn-primary" id="alternatingBtn">
+                                        <i class="fas fa-random"></i> aLtErNaTiNg CaSe
+                                    </button>
+                                    <button class="btn btn-primary" id="invertBtn">
+                                        <i class="fas fa-exchange-alt"></i> iNVERT cASE
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <button class="btn btn-outline-secondary w-100" id="clearBtn">
+                                    <i class="fas fa-trash-alt"></i> Clear Text
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-success w-100" id="copyBtn">
+                                    <i class="fas fa-copy"></i> Copy to Clipboard
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="textStats" class="alert alert-info d-none">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>Characters:</strong> <span id="charCount">0</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Words:</strong> <span id="wordCount">0</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Lines:</strong> <span id="lineCount">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>Transform your text with this versatile Text Case Converter. Change text to uppercase, lowercase, title case, and more with a single click.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>Seven different case conversion options:
+                                <ul>
+                                    <li><strong>UPPERCASE:</strong> Convert all text to capital letters</li>
+                                    <li><strong>lowercase:</strong> Convert all text to small letters</li>
+                                    <li><strong>Title Case:</strong> Capitalize the first letter of each word</li>
+                                    <li><strong>Sentence case:</strong> Capitalize the first letter of each sentence</li>
+                                    <li><strong>Capitalize Words:</strong> Capitalize only the first letter of each word</li>
+                                    <li><strong>aLtErNaTiNg CaSe:</strong> Alternate between lowercase and uppercase letters</li>
+                                    <li><strong>iNVERT cASE:</strong> Reverse the case of each letter</li>
+                                </ul>
+                            </li>
+                            <li>Preserves original formatting and special characters</li>
+                            <li>Real-time character, word, and line counts</li>
+                            <li>One-click copy to clipboard</li>
+                            <li>Client-side processing (your text never leaves your browser)</li>
+                            <li>Mobile-friendly interface</li>
+                            <li>Free to use</li>
+                        </ul>
+                        <h5>Common Use Cases</h5>
+                        <ul>
+                            <li>Preparing headings or titles for documents</li>
+                            <li>Formatting text for design projects</li>
+                            <li>Correcting text with improper capitalization</li>
+                            <li>Creating consistent formatting for publications</li>
+                            <li>Improving readability of text</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="word-counter.html"><i class="fas fa-font"></i> Word Counter</a></li>
+                            <li><a href="html-to-markdown.html"><i class="fas fa-code"></i> HTML to Markdown Converter</a></li>
+                            <li><a href="url-encoder.html"><i class="fas fa-link"></i> URL Encoder/Decoder</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements
+            const inputText = document.getElementById('inputText');
+            const uppercaseBtn = document.getElementById('uppercaseBtn');
+            const lowercaseBtn = document.getElementById('lowercaseBtn');
+            const titlecaseBtn = document.getElementById('titlecaseBtn');
+            const sentencecaseBtn = document.getElementById('sentencecaseBtn');
+            const capitalizeBtn = document.getElementById('capitalizeBtn');
+            const alternatingBtn = document.getElementById('alternatingBtn');
+            const invertBtn = document.getElementById('invertBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const textStats = document.getElementById('textStats');
+            const charCount = document.getElementById('charCount');
+            const wordCount = document.getElementById('wordCount');
+            const lineCount = document.getElementById('lineCount');
+
+            // Update text statistics
+            function updateStats() {
+                const text = inputText.value;
+                charCount.textContent = text.length;
+                wordCount.textContent = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+                lineCount.textContent = text === '' ? 0 : text.split(/\r\n|\r|\n/).length;
+                
+                if (text.trim() === '') {
+                    textStats.classList.add('d-none');
+                } else {
+                    textStats.classList.remove('d-none');
+                }
+            }
+
+            // Convert to uppercase
+            uppercaseBtn.addEventListener('click', function() {
+                inputText.value = inputText.value.toUpperCase();
+                updateStats();
+            });
+
+            // Convert to lowercase
+            lowercaseBtn.addEventListener('click', function() {
+                inputText.value = inputText.value.toLowerCase();
+                updateStats();
+            });
+
+            // Convert to title case
+            titlecaseBtn.addEventListener('click', function() {
+                inputText.value = inputText.value.replace(
+                    /\w\S*/g,
+                    function(txt) {
+                        return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+                    }
+                );
+                updateStats();
+            });
+
+            // Convert to sentence case
+            sentencecaseBtn.addEventListener('click', function() {
+                const sentences = inputText.value.match(/[^.!?]+[.!?]+/g) || [];
+                const result = sentences.map(sentence => {
+                    return sentence.charAt(0).toUpperCase() + sentence.slice(1).toLowerCase();
+                }).join('');
+                
+                // Handle text without punctuation
+                if (result === '') {
+                    const text = inputText.value;
+                    inputText.value = text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+                } else {
+                    inputText.value = result;
+                }
+                
+                updateStats();
+            });
+
+            // Capitalize words
+            capitalizeBtn.addEventListener('click', function() {
+                inputText.value = inputText.value.replace(/\b\w/g, char => char.toUpperCase());
+                updateStats();
+            });
+
+            // Alternating case
+            alternatingBtn.addEventListener('click', function() {
+                inputText.value = [...inputText.value].map((char, index) => 
+                    index % 2 === 0 ? char.toLowerCase() : char.toUpperCase()
+                ).join('');
+                updateStats();
+            });
+
+            // Invert case
+            invertBtn.addEventListener('click', function() {
+                inputText.value = [...inputText.value].map(char => {
+                    if (char === char.toUpperCase()) {
+                        return char.toLowerCase();
+                    }
+                    return char.toUpperCase();
+                }).join('');
+                updateStats();
+            });
+
+            // Clear text
+            clearBtn.addEventListener('click', function() {
+                inputText.value = '';
+                updateStats();
+            });
+
+            // Copy to clipboard
+            copyBtn.addEventListener('click', function() {
+                inputText.select();
+                document.execCommand('copy');
+                
+                // Show copied notification
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                }, 2000);
+            });
+
+            // Update stats on input
+            inputText.addEventListener('input', updateStats);
+            
+            // Initial stats update
+            updateStats();
+        });
+    </script>
+</body>
+</html> 

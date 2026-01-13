@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Beautifier - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- CodeMirror CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css">
+    <style>
+        .CodeMirror {
+            height: 350px;
+            border: 1px solid #ced4da;
+            border-radius: 0.25rem;
+        }
+        .options-section {
+            background-color: #f8f9fc;
+            border-radius: 0.25rem;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .toggle-options {
+            cursor: pointer;
+        }
+        .stats-badge {
+            font-size: 0.8rem;
+            margin-right: 10px;
+        }
+        .file-drop-area {
+            border: 2px dashed #ced4da;
+            border-radius: 0.25rem;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .file-drop-area:hover {
+            background-color: #f8f9fa;
+        }
+        .file-drop-area.highlight {
+            border-color: #4e73df;
+            background-color: rgba(78, 115, 223, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">CSS Beautifier</h1>
+                
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="cssInput" class="form-label">CSS Code:</label>
+                            <div id="cssInput"></div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <button type="button" id="loadSampleBtn" class="btn btn-sm btn-outline-secondary me-2">
+                                    <i class="fas fa-file-code"></i> Load Sample
+                                </button>
+                                <button type="button" id="uploadBtn" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-upload"></i> Upload File
+                                </button>
+                                <input type="file" id="fileInput" accept=".css,text/css" hidden>
+                            </div>
+                            <div>
+                                <button type="button" id="clearBtn" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash-alt"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="file-drop-area mb-3" id="dropArea">
+                            <i class="fas fa-file-import fa-2x mb-2"></i>
+                            <p class="mb-0">Drag and drop your CSS file here</p>
+                        </div>
+                        
+                        <div class="toggle-options mb-3">
+                            <a data-bs-toggle="collapse" href="#optionsCollapse" role="button" aria-expanded="false" aria-controls="optionsCollapse">
+                                <i class="fas fa-cog"></i> Formatting Options <i class="fas fa-chevron-down"></i>
+                            </a>
+                        </div>
+                        
+                        <div class="collapse" id="optionsCollapse">
+                            <div class="options-section">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="indentSize" class="form-label">Indent Size:</label>
+                                            <select class="form-select form-select-sm" id="indentSize">
+                                                <option value="2">2 spaces</option>
+                                                <option value="4" selected>4 spaces</option>
+                                                <option value="8">8 spaces</option>
+                                                <option value="tab">Tab</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="autoIndent" checked>
+                                            <label class="form-check-label" for="autoIndent">
+                                                Auto indent
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="preserveNewlines" checked>
+                                            <label class="form-check-label" for="preserveNewlines">
+                                                Preserve newlines
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="bracketStyle" class="form-label">Bracket Style:</label>
+                                            <select class="form-select form-select-sm" id="bracketStyle">
+                                                <option value="collapse" selected>Collapse (same line)</option>
+                                                <option value="expand">Expand (new line)</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="spaceBeforeOpeningBrace" checked>
+                                            <label class="form-check-label" for="spaceBeforeOpeningBrace">
+                                                Space before opening brace
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="spaceAfterSelector" checked>
+                                            <label class="form-check-label" for="spaceAfterSelector">
+                                                Space after selector separator
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="indentWithTabs">
+                                            <label class="form-check-label" for="indentWithTabs">
+                                                Indent with tabs instead of spaces
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="preserveComments" checked>
+                                            <label class="form-check-label" for="preserveComments">
+                                                Preserve comments
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="separateSelectors">
+                                            <label class="form-check-label" for="separateSelectors">
+                                                Put each selector on its own line
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="newLineAfterProperty" checked>
+                                            <label class="form-check-label" for="newLineAfterProperty">
+                                                New line after each property
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="button" id="beautifyBtn" class="btn btn-primary w-100">
+                            <i class="fas fa-magic"></i> Beautify CSS
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Output Section -->
+                <div id="outputSection" class="card mb-4 d-none">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Beautified CSS</h5>
+                        <div>
+                            <button type="button" id="downloadBtn" class="btn btn-sm btn-outline-success me-2">
+                                <i class="fas fa-download"></i> Download
+                            </button>
+                            <button type="button" id="copyBtn" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span id="processingResult">CSS has been successfully beautified.</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="cssOutput"></div>
+                    </div>
+                </div>
+                
+                <!-- Tool Description -->
+                <div class="card">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>The CSS Beautifier formats your CSS code with consistent indentation, spacing, and line breaks to improve readability and maintainability.</p>
+                        
+                        <h5>Features</h5>
+                        <ul>
+                            <li><strong>Customizable formatting:</strong> Control indentation, bracket style, spacing, and other formatting options</li>
+                            <li><strong>Code editor:</strong> Syntax highlighting and line numbers for easier editing</li>
+                            <li><strong>File handling:</strong> Upload CSS files directly or drag and drop them</li>
+                            <li><strong>Multiple output options:</strong> Download the formatted code or copy to clipboard</li>
+                            <li><strong>Real-time preview:</strong> See the changes to your CSS immediately</li>
+                            <li><strong>Client-side processing:</strong> All formatting happens in your browser for privacy</li>
+                        </ul>
+                        
+                        <h5>When to Use</h5>
+                        <ul>
+                            <li>Improving readability of minified or compressed CSS</li>
+                            <li>Standardizing code style in a development team</li>
+                            <li>Making CSS more maintainable for future edits</li>
+                            <li>Learning CSS by examining properly formatted code</li>
+                            <li>Preparing CSS for code reviews or documentation</li>
+                        </ul>
+                        
+                        <h5>How It Works</h5>
+                        <ol>
+                            <li>Enter your CSS code using the editor, file upload, or paste functionality</li>
+                            <li>Configure formatting options according to your preferences</li>
+                            <li>Click the "Beautify CSS" button to format your code</li>
+                            <li>Review the formatted output and make adjustments if needed</li>
+                            <li>Download or copy the beautified CSS for your use</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="css-minifier.html"><i class="fas fa-compress-alt"></i> CSS Minifier</a></li>
+                            <li><a href="html-minifier.html"><i class="fas fa-compress-alt"></i> HTML Minifier</a></li>
+                            <li><a href="javascript-minifier.html"><i class="fas fa-js"></i> JavaScript Minifier & Beautifier</a></li>
+                            <li><a href="html-entity-encoder.html"><i class="fas fa-code"></i> HTML Entity Encoder/Decoder</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- CodeMirror JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/css/css.min.js"></script>
+    <!-- js-beautify (CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.7/beautify-css.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize CodeMirror for input
+            const cssInputEditor = CodeMirror(document.getElementById('cssInput'), {
+                mode: "css",
+                theme: "dracula",
+                lineNumbers: true,
+                indentUnit: 4,
+                lineWrapping: true
+            });
+            
+            // Initialize CodeMirror for output
+            const cssOutputEditor = CodeMirror(document.getElementById('cssOutput'), {
+                mode: "css",
+                theme: "dracula",
+                lineNumbers: true,
+                indentUnit: 4,
+                lineWrapping: true,
+                readOnly: true
+            });
+            
+            // Get DOM elements
+            const beautifyBtn = document.getElementById('beautifyBtn');
+            const loadSampleBtn = document.getElementById('loadSampleBtn');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const fileInput = document.getElementById('fileInput');
+            const clearBtn = document.getElementById('clearBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const outputSection = document.getElementById('outputSection');
+            const processingResult = document.getElementById('processingResult');
+            const dropArea = document.getElementById('dropArea');
+            
+            // Add event listeners
+            beautifyBtn.addEventListener('click', beautifyCss);
+            loadSampleBtn.addEventListener('click', loadSampleCss);
+            uploadBtn.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileUpload);
+            clearBtn.addEventListener('click', clearCss);
+            downloadBtn.addEventListener('click', downloadCss);
+            copyBtn.addEventListener('click', copyCssToClipboard);
+            
+            // Drag and drop functionality
+            dropArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropArea.classList.add('highlight');
+            });
+            
+            dropArea.addEventListener('dragleave', () => {
+                dropArea.classList.remove('highlight');
+            });
+            
+            dropArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropArea.classList.remove('highlight');
+                
+                if (e.dataTransfer.files.length) {
+                    const file = e.dataTransfer.files[0];
+                    if (file.name.endsWith('.css')) {
+                        readCssFile(file);
+                    } else {
+                        alert('Please drop a CSS file.');
+                    }
+                }
+            });
+            
+            // Function to beautify CSS
+            function beautifyCss() {
+                const css = cssInputEditor.getValue();
+                
+                if (!css.trim()) {
+                    alert('Please enter CSS code to beautify.');
+                    return;
+                }
+                
+                try {
+                    // Get options
+                    const options = {
+                        indent_size: document.getElementById('indentSize').value === 'tab' ? 1 : parseInt(document.getElementById('indentSize').value),
+                        indent_char: document.getElementById('indentWithTabs').checked ? '\t' : ' ',
+                        indent_with_tabs: document.getElementById('indentWithTabs').checked,
+                        eol: '\n',
+                        preserve_newlines: document.getElementById('preserveNewlines').checked,
+                        max_preserve_newlines: 1,
+                        space_in_empty_paren: false,
+                        space_in_paren: false,
+                        brace_style: document.getElementById('bracketStyle').value,
+                        selector_separator_newline: document.getElementById('separateSelectors').checked,
+                        newline_between_rules: true,
+                        space_around_combinator: document.getElementById('spaceAfterSelector').checked,
+                        preserve_empty_lines: true,
+                        end_with_newline: true
+                    };
+                    
+                    // Beautify CSS
+                    const beautifiedCss = css_beautify(css, options);
+                    
+                    // Update output editor
+                    cssOutputEditor.setValue(beautifiedCss);
+                    
+                    // Show output section
+                    outputSection.classList.remove('d-none');
+                    processingResult.textContent = 'CSS has been successfully beautified.';
+                    
+                    // Scroll to output
+                    outputSection.scrollIntoView({ behavior: 'smooth' });
+                } catch (error) {
+                    console.error('Error beautifying CSS:', error);
+                    alert(`Error beautifying CSS: ${error.message}`);
+                    
+                    // Show error in output
+                    outputSection.classList.remove('d-none');
+                    processingResult.textContent = `Error: ${error.message}`;
+                }
+            }
+            
+            // Function to load sample CSS
+            function loadSampleCss() {
+                const sampleCss = `/* This is a sample CSS file with various selectors and properties */
+body{margin:0;padding:0;font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#333;background-color:#f8f8f8}
+header{background-color:#333;color:#fff;padding:20px 0;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+.container {
+width: 1200px; margin: 0 auto; padding: 0 15px;
+}
+.main-navigation{display:flex;justify-content:space-between;align-items:center}
+.main-navigation .logo{font-size:24px;font-weight:bold;text-decoration:none;color:#fff}
+.main-navigation .nav-links{display:flex;list-style:none}
+.main-navigation .nav-links li{margin-left:20px}
+.main-navigation .nav-links li a{color:#fff;text-decoration:none;transition:color 0.3s ease}
+.main-navigation .nav-links li a:hover {
+  color: #f8bb86;
+}
+.hero-section{
+  padding:80px 0;
+  text-align:center;
+  background-image:linear-gradient(to right,#4e73df,#36b9cc);
+  color:#fff
+}
+.hero-section h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+.hero-section p {
+    font-size: 18px;
+    max-width: 800px;
+    margin: 0 auto 30px;
+}
+.btn{display:inline-block;padding:12px 24px;border-radius:4px;text-decoration:none;font-weight:bold;transition:background-color 0.3s ease}
+.btn-primary{background-color:#f8bb86;color:#333}
+.btn-primary:hover{background-color:#f6a95c}
+.features-section{padding:80px 0;background-color:#fff}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.feature-card{border-radius:8px;overflow:hidden;box-shadow:0 5px 15px rgba(0,0,0,0.1);transition:transform 0.3s ease}
+.feature-card:hover{transform:translateY(-10px)}
+.feature-card img{width:100%;height:200px;object-fit:cover}
+.feature-content{padding:20px}
+.feature-content h3{margin-top:0;margin-bottom:10px;font-size:22px}
+.feature-content p{margin-bottom:0;color:#666}
+@media (max-width: 1200px) {
+    .container {
+        width: 100%;
+        max-width: 1140px;
+    }
+}
+@media (max-width: 992px) {
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 768px) {
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+    .hero-section {
+        padding: 60px 0;
+    }
+    .hero-section h1 {
+        font-size: 36px;
+    }
+}`;
+                
+                cssInputEditor.setValue(sampleCss);
+            }
+            
+            // Function to handle file upload
+            function handleFileUpload(event) {
+                const file = event.target.files[0];
+                
+                if (file) {
+                    readCssFile(file);
+                }
+                
+                // Reset file input
+                fileInput.value = '';
+            }
+            
+            function readCssFile(file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    cssInputEditor.setValue(e.target.result);
+                };
+                
+                reader.onerror = function() {
+                    alert('Error reading file.');
+                };
+                
+                reader.readAsText(file);
+            }
+            
+            // Function to clear CSS
+            function clearCss() {
+                cssInputEditor.setValue('');
+                cssOutputEditor.setValue('');
+                outputSection.classList.add('d-none');
+            }
+            
+            // Function to download CSS
+            function downloadCss() {
+                const beautifiedCss = cssOutputEditor.getValue();
+                
+                if (!beautifiedCss) {
+                    alert('No beautified CSS to download.');
+                    return;
+                }
+                
+                const blob = new Blob([beautifiedCss], { type: 'text/css' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'beautified-style.css';
+                document.body.appendChild(a);
+                a.click();
+                
+                // Cleanup
+                setTimeout(function() {
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                }, 0);
+            }
+            
+            // Function to copy CSS to clipboard
+            function copyCssToClipboard() {
+                const beautifiedCss = cssOutputEditor.getValue();
+                
+                if (!beautifiedCss) {
+                    alert('No beautified CSS to copy.');
+                    return;
+                }
+                
+                navigator.clipboard.writeText(beautifiedCss).then(function() {
+                    // Show feedback
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                    setTimeout(function() {
+                        copyBtn.innerHTML = originalText;
+                    }, 1500);
+                }).catch(function(err) {
+                    console.error('Could not copy text: ', err);
+                    alert('Failed to copy to clipboard. Please try again.');
+                });
+            }
+        });
+    </script>
+</body>
+</html> 

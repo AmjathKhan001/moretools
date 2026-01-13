@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Counter - Multi-Tools Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="../css/style.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header will be dynamically loaded -->
+    <div id="header-placeholder"></div>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        <div class="row">
+            <!-- Tool Content -->
+            <div class="col-lg-8">
+                <h1 class="mb-4">Word Counter</h1>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <label for="textInput" class="form-label">Enter Text</label>
+                            <textarea class="form-control" id="textInput" rows="10" placeholder="Paste or type your text here..."></textarea>
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">Words</h6>
+                                        <h3 id="wordCount">0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">Characters</h6>
+                                        <h3 id="charCount">0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">Sentences</h6>
+                                        <h3 id="sentenceCount">0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">Paragraphs</h6>
+                                        <h3 id="paragraphCount">0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Reading Time</h6>
+                                        <p id="readingTime" class="mb-0">0 minutes</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Speaking Time</h6>
+                                        <p id="speakingTime" class="mb-0">0 minutes</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Description -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>About this Tool</h5>
+                        <p>Count words, characters, sentences, and paragraphs in your text. This tool also estimates reading and speaking time based on average reading and speaking speeds.</p>
+                        <h5>Features</h5>
+                        <ul>
+                            <li>Real-time word counting</li>
+                            <li>Character count (with and without spaces)</li>
+                            <li>Sentence and paragraph counting</li>
+                            <li>Reading time estimation</li>
+                            <li>Speaking time estimation</li>
+                            <li>Free to use</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Tools -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Tools</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li><a href="character-counter.html"><i class="fas fa-font"></i> Character Counter</a></li>
+                            <li><a href="case-converter.html"><i class="fas fa-exchange-alt"></i> Case Converter</a></li>
+                            <li><a href="text-to-speech.html"><i class="fas fa-microphone"></i> Text to Speech</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Ad Space -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ad-container">
+                            <div class="ad-placeholder">Advertisement Space</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be dynamically loaded -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="../js/main.js"></script>
+    <!-- Tool-specific JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const textInput = document.getElementById('textInput');
+            const wordCount = document.getElementById('wordCount');
+            const charCount = document.getElementById('charCount');
+            const sentenceCount = document.getElementById('sentenceCount');
+            const paragraphCount = document.getElementById('paragraphCount');
+            const readingTime = document.getElementById('readingTime');
+            const speakingTime = document.getElementById('speakingTime');
+
+            // Constants for time calculations
+            const WORDS_PER_MINUTE_READING = 200;
+            const WORDS_PER_MINUTE_SPEAKING = 130;
+
+            function updateCounts() {
+                const text = textInput.value;
+                
+                // Word count
+                const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+                wordCount.textContent = words.length;
+                
+                // Character count
+                charCount.textContent = text.length;
+                
+                // Sentence count
+                const sentences = text.split(/[.!?]+/).filter(sentence => sentence.trim().length > 0);
+                sentenceCount.textContent = sentences.length;
+                
+                // Paragraph count
+                const paragraphs = text.split(/\n\s*\n/).filter(para => para.trim().length > 0);
+                paragraphCount.textContent = paragraphs.length;
+                
+                // Reading time
+                const readingMinutes = Math.ceil(words.length / WORDS_PER_MINUTE_READING);
+                readingTime.textContent = `${readingMinutes} minute${readingMinutes !== 1 ? 's' : ''}`;
+                
+                // Speaking time
+                const speakingMinutes = Math.ceil(words.length / WORDS_PER_MINUTE_SPEAKING);
+                speakingTime.textContent = `${speakingMinutes} minute${speakingMinutes !== 1 ? 's' : ''}`;
+            }
+
+            // Update counts on input
+            textInput.addEventListener('input', updateCounts);
+        });
+    </script>
+</body>
+</html> 
